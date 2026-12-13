@@ -292,3 +292,6 @@ details.sect[open] > summary { margin-bottom: 6px; }
 .streak[hidden], .net[hidden] { display: none; }
 .pack details { margin: 10px 0 0; }
 .pack details > summary { font-size: 15px; min-height: 36px; padding-top: 6px; }
+.explain { display: block; margin-bottom: 6px; }
+.explain span { display: block; margin: 3px 0; }
+.explain span + span { opacity: .85; font-size: .95em; }

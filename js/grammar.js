@@ -131,22 +131,22 @@
       const t = nonPastTense(w);
       if (t) PERSONS.forEach(([p, l]) => {
         const a = f(w, p + '|' + t);
-        if (a.length) out.push({ before: l.split(' / ')[0], after: '', answers: a, hint: `${L} · ${t === 'pres' ? 'present' : 'future'}` });
+        if (a.length) out.push({ tag: p + '|' + t, before: l.split(' / ')[0], after: '', answers: a, hint: `${L} · ${t === 'pres' ? 'present' : 'future'}` });
       });
       [['3|s|m|past', 'on (wczoraj)'], ['3|s|f|past', 'ona (wczoraj)'], ['3|p|vr|past', 'oni (wczoraj)'], ['1|s|m|past', 'ja, man (wczoraj)'], ['1|s|f|past', 'ja, woman (wczoraj)']]
-        .forEach(([tag, l]) => { const a = f(w, tag); if (a.length) out.push({ before: l, after: '', answers: a, hint: `${L} · past` }); });
+        .forEach(([tag, l]) => { const a = f(w, tag); if (a.length) out.push({ tag, before: l, after: '', answers: a, hint: `${L} · past` }); });
       const imp = f(w, '2|s|impr');
-      if (imp.length) out.push({ before: '(ty)', after: '!', answers: imp, hint: `${L} · command` });
+      if (imp.length) out.push({ tag: '2|s|impr', before: '(ty)', after: '!', answers: imp, hint: `${L} · command` });
     } else if (isNoun(w)) {
       const frames = [
         ['gen|s', 'Nie ma', '', 'genitive'], ['ins|s', 'z', '', 'instrumental'], ['loc|s', 'o', '', 'locative'],
         ['acc|s', 'Widzę', '', 'accusative'], ['nom|p', 'te / ci', '', 'plural'], ['gen|p', 'Dużo', '', 'genitive plural']
       ];
-      frames.forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length && ans[0] !== L) out.push({ before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
+      frames.forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length && ans[0] !== L) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
     } else if (isAdj(w)) {
       [['nom|f|s', 'To jest', 'ulica.', 'feminine'], ['nom|n|s', 'To jest', 'okno.', 'neuter'], ['vr|nom|p', 'To są', 'ludzie.', 'plural, men'],
        ['nv|nom|p', 'To są', 'książki.', 'plural'], ['gen|f|s', 'Nie ma', 'kawy.', 'genitive fem.']]
-        .forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length) out.push({ before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
+        .forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
     }
     return out;
   }

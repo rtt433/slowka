@@ -184,7 +184,9 @@
       if (outcome === 'right' && S.current.hinted) outcome = 'almost';
       const detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
         (outcome === 'almost' ? 'Correct, with a hint.' : '');
-      feedback(outcome, r.expected, (ex.why ? `<span class="why">${esc(ex.why)}</span>` : '') + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '');
+      const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
+        (outcome !== 'right' && r.result !== 'almost' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
+      feedback(outcome, r.expected, explain + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '');
     }
   }
 
@@ -199,6 +201,7 @@
       frame(`<p class="kicker center">Compare with what you said</p>
         <p class="sub center">${esc(ex.en)}</p>
         <p class="sentence" lang="pl">${esc(ex.before)}<b>${esc(ex.answers[0])}</b>${esc(ex.after)}</p>
+        ${App.explain.html(ex, w, '') ? `<p class="sub">${App.explain.html(ex, w, '')}</p>` : ''}
         <div class="center"><button class="btn play" id="again" type="button">${playIcon} Listen and repeat</button></div>
         <div class="row two"><button class="btn big bad" id="no">Not quite</button><button class="btn big good" id="yes">I said it right</button></div>`);
       App.speech.say(full);
