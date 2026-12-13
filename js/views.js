@@ -395,6 +395,8 @@
         <label class="field"><span>Daily goal: <b id="goalv">${st.dailyGoal || 20}</b> answers</span>
           <input type="range" id="goal" min="5" max="100" step="5" value="${st.dailyGoal || 20}"></label>
         <label class="check"><input type="checkbox" id="alm" ${st.almostCounts ? 'checked' : ''}><span>Missing Polish letters (umiec → umieć) still move the word up a level. Off = it stays at the same level.</span></label>
+        <label class="field"><span>Voice</span><select id="voice"><option value="">Automatic (first Polish voice)</option><option value="system" ${st.voice === 'system' ? 'selected' : ''}>System default</option>${App.speech.voices().map(v => `<option value="${esc(v.voiceURI)}" ${st.voice === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
+        <div class="row wrap"><button class="btn tiny" id="vTest" type="button">Test voice</button><span class="sub">${App.speech.voices().length ? '' : 'No Polish voice found yet. Close and reopen the app.'}</span></div>
         <label class="check"><input type="checkbox" id="asp" ${st.autoSpeak ? 'checked' : ''}><span>Read Polish answers aloud</span></label>
         <label class="check"><input type="checkbox" id="lis" ${st.listening !== false ? 'checked' : ''}><span>Listening exercises (hear a sentence, write the missing word)</span></label>
         <label class="check"><input type="checkbox" id="spk" ${st.speaking !== false ? 'checked' : ''}><span>Speaking exercises (say a sentence aloud, then compare)</span></label>`)}
@@ -421,6 +423,8 @@
     $('#npd').addEventListener('input', e => { st.newPerDay = +e.target.value; $('#npdv').textContent = st.newPerDay; save(); });
     $('#ngd').addEventListener('input', e => { st.newGrammarPerDay = +e.target.value; $('#ngdv').textContent = st.newGrammarPerDay; save(); });
     $('#alm').addEventListener('change', e => { st.almostCounts = e.target.checked; save(); });
+    $('#voice').addEventListener('change', e => { st.voice = e.target.value; save(); App.speech.resetBroken(); App.speech.say('Dzień dobry, jak się masz?'); });
+    $('#vTest').addEventListener('click', () => { App.speech.resetBroken(); App.speech.say('Dzień dobry, jak się masz?'); });
     $('#asp').addEventListener('change', e => { st.autoSpeak = e.target.checked; save(); });
     $('#lis').addEventListener('change', e => { st.listening = e.target.checked; save(); });
     $('#spk').addEventListener('change', e => { st.speaking = e.target.checked; save(); });
