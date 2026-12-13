@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Słówka">
+<title>Słówka</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">Słówka</h1>
+  <span class="topr"><span id="net" class="net" hidden>offline</span><span id="streak" class="streak" hidden></span></span>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#today" data-tab="today"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/></svg>Today</a>
+  <a href="#words" data-tab="words"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5"/></svg>Words</a>
+  <a href="#add" data-tab="add" class="addtab"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add</a>
+  <a href="#grammar" data-tab="grammar"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/></svg>Grammar</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>More</a>
+</nav>
+
+<section id="study" class="study" hidden aria-live="polite"></section>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- Load order matters: util first, app last. Each file adds one module to window.App. -->
+<script src="js/util.js"></script>
+<script src="js/check.js"></script>
+<script src="js/srs.js"></script>
+<script src="js/grammar.js"></script>
+<script src="js/store.js"></script>
+<script src="js/wiktionary.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/packs-more.js"></script>
+<script src="js/packs-tutor.js"></script>
+<script src="js/grammar-lessons.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/views.js"></script>
+<script src="js/study.js"></script>
+<script src="js/grammar-view.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

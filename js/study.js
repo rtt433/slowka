@@ -1,0 +1,274 @@
+/* study.js — runs a study session in the full-screen #study panel.
+   opts.graded: true updates the schedule; opts.type forces one exercise type (free practice). */
+(function (App) {
+  const { esc } = App.util;
+  const G = App.grammar, X = App.exercises;
+  const $ = (s, r = document) => r.querySelector(s);
+  let S = null; // session state
+  const playIcon = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 010 7"/></svg>';
+
+  function start(words, opts = {}) {
+    words = words.filter(w => !w.pending && w.meanings.length);
+    if (!words.length) { App.toast('No words to practise here yet'); return; }
+    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, right: 0, missed: new Set(), total: words.length, current: null };
+    $('#study').hidden = false;
+    document.body.classList.add('studying');
+    next();
+  }
+
+  function close() {
+    $('#study').hidden = true;
+    document.body.classList.remove('studying');
+    if (self.speechSynthesis) speechSynthesis.cancel();
+    S = null;
+    App.reload().then(App.route).then(() => App.aiKick && App.aiKick());
+  }
+
+  const word = id => App.state.words.find(w => w.id === id) || (S && S.byId.get(id));
+  const pool = () => App.state.words.filter(w => !w.pending && w.meanings.length && !w.kind);
+
+  function next() {
+    const item = S.queue.shift();
+    if (!item) return summary();
+    const w = word(item.id);
+    if (!w) return next();
+    let ex;
+    if (S.opts.type) {
+      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
+      for (const t of App.util.shuffle(map)) { ex = X.make(t, w, pool()); if (ex) break; }
+      if (!ex) ex = X.make('flash-pl', w, pool()); // word has no sentence/forms: fall back to a flashcard
+    } else if (!S.opts.graded) {
+      ex = X.forWord(w, pool(), { noIntro: true });
+    } else {
+      ex = X.forWord(w, pool(), { noIntro: item.noIntro });
+    }
+    S.current = { item, ex, w, attempts: 0 };
+    render();
+  }
+
+  function frame(inner) {
+    const pct = Math.round((S.done / Math.max(1, S.done + S.queue.length + 1)) * 100);
+    $('#study').innerHTML = `
+      <div class="shead">
+        <button class="icon" id="sClose" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <span class="sub">${S.done}/${S.done + S.queue.length + 1}</span>
+      </div>
+      <div class="sbody">${inner}</div>`;
+    $('#sClose').addEventListener('click', () => (S.done ? summary() : close()));
+    $('#study').querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); App.speech.say(b.dataset.say); }));
+  }
+
+  const keyFormsHtml = w => {
+    const kf = G.keyForms(w);
+    return kf.length ? `<dl class="forms">${kf.map(([k, v]) => `<dt>${esc(k)}</dt><dd lang="pl">${esc(v)}</dd>`).join('')}</dl>` : '';
+  };
+  const backHtml = w => `
+    <div class="head center"><h2 lang="pl">${esc(w.lemma)}</h2>${App.views.speakBtn(w.lemma)}</div>
+    <p class="meta center">${App.views.meta(w)}</p>
+    <ol class="defs">${w.meanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
+    ${keyFormsHtml(w)}
+    ${w.examples[0] ? `<p class="example" lang="pl">${esc(w.examples[0].pl)}<small>${esc(w.examples[0].en)}</small></p>` : ''}`;
+
+  function render() {
+    const { ex, w } = S.current;
+    if (ex.type === 'flash') return renderFlash(ex, w);
+    if (ex.type === 'mc') return renderMC(ex, w);
+    if (ex.type === 'speak') return renderSpeak(ex, w);
+    return renderTyped(ex, w);
+  }
+
+  /* ---- flashcard (also the first meeting with a new word) ---- */
+  function renderFlash(ex, w) {
+    if (ex.intro) {
+      frame(`<p class="kicker center">New word</p><div class="flash open">${backHtml(w)}</div>
+        <button class="btn primary big" id="ok">Got it, test me later</button>`);
+      if (App.state.settings.autoSpeak) App.speech.say(w.lemma);
+      $('#ok').addEventListener('click', async () => {
+        if (S.opts.graded) {
+          w.srs.introduced = true; w.srs.introducedOn = App.util.startOfDay(); w.srs.due = Date.now();
+          await App.store.put(w);
+          S.queue.splice(Math.min(S.queue.length, 2), 0, { id: w.id, noIntro: true });
+          S.total++;
+        }
+        S.done++; next();
+      });
+      return;
+    }
+    const front = ex.front === 'pl'
+      ? `<div class="head center"><h2 lang="pl">${esc(w.lemma)}</h2>${App.views.speakBtn(w.lemma)}</div>`
+      : `<h2 class="center prompt">${esc(X.gloss(w))}</h2><p class="sub center">${esc(w.pos || '')}</p>`;
+    frame(`<p class="kicker center">${ex.front === 'pl' ? 'What does it mean?' : 'Say it in Polish'}</p>
+      <button class="flash" id="flip">${front}<span class="sub">Tap to show</span></button>`);
+    $('#flip').addEventListener('click', () => {
+      frame(`<div class="flash open">${backHtml(w)}</div>
+        <div class="row two"><button class="btn big bad" id="no">Didn't know</button><button class="btn big good" id="yes">Knew it</button></div>`);
+      if (App.state.settings.autoSpeak) App.speech.say(w.lemma);
+      $('#no').addEventListener('click', () => answer(false));
+      $('#yes').addEventListener('click', () => answer(true));
+    });
+  }
+
+  /* ---- multiple choice ---- */
+  function renderMC(ex, w) {
+    frame(`<p class="kicker center">${ex.dir === 'pl-en' ? 'Choose the meaning' : 'Choose the Polish word'}</p>
+      <div class="head center"><h2 class="prompt" ${ex.dir === 'pl-en' ? 'lang="pl"' : ''}>${esc(ex.prompt)}</h2>${ex.dir === 'pl-en' ? App.views.speakBtn(ex.prompt) : ''}</div>
+      <div class="options">${ex.options.map((o, i) => `<button class="opt" data-o="${i}" ${ex.dir === 'en-pl' ? 'lang="pl"' : ''}><kbd>${i + 1}</kbd>${esc(o)}</button>`).join('')}</div>`);
+    const btns = [...$('#study').querySelectorAll('.opt')];
+    const choose = b => {
+      if (S.current.locked) return; S.current.locked = true;
+      const ok = ex.options[+b.dataset.o] === ex.correct;
+      btns.forEach(x => { if (ex.options[+x.dataset.o] === ex.correct) x.classList.add('good'); x.disabled = true; });
+      if (!ok) b.classList.add('bad');
+      feedback(ok ? 'right' : 'wrong', ex.correct, '');
+    };
+    btns.forEach(b => b.addEventListener('click', () => choose(b)));
+    S.current.keys = e => { const n = +e.key; if (n >= 1 && n <= btns.length) choose(btns[n - 1]); };
+  }
+
+  /* ---- typed answers: type / cloze / drill ---- */
+  function renderTyped(ex, w) {
+    let top = '';
+    if (ex.type === 'type') top = `<p class="kicker center">Write it in Polish</p><h2 class="center prompt">${esc(ex.prompt)}</h2>
+      <p class="sub center">${esc([w.pos, G.genderShort(w.gender)].filter(Boolean).join(' · '))}</p>`;
+    else if (ex.type === 'cloze') top = `<p class="kicker center">Fill in the missing word</p>
+      <p class="sentence" lang="pl">${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}</p>
+      ${ex.en ? `<p class="sub center">${esc(ex.en)}</p>` : ''}<p class="sub center">(${esc(w.lemma)})</p>`;
+    else if (ex.type === 'listen') top = `<p class="kicker center">Listen and write the missing word</p>
+      <div class="center"><button class="btn big play" id="play" type="button">${playIcon} Play sentence</button></div>
+      <p class="sentence masked" id="masked" lang="pl"><span class="m">${esc(ex.before)}</span><span class="blank">____</span><span class="m">${esc(ex.after)}</span></p>
+      <div class="row center"><button class="btn tiny" id="showText" type="button">Show the text</button><button class="btn tiny" id="slow" type="button">Slower</button></div>`;
+    else if (ex.type === 'gram') {
+      const L = App.lessons.list.find(l => l.id === ex.lesson);
+      top = `<p class="kicker center">Grammar · ${esc(L ? L.title : '')}</p>
+      <p class="sentence" lang="pl">${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}</p>
+      <p class="sub center">(${esc(ex.hint)})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
+    }
+    else if (ex.kind === 'aspect') top = `<p class="kicker center">Give the aspect partner</p>
+      <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span></p><p class="sub center">${esc(ex.hint)} · ${esc(X.gloss(w))}</p>`;
+    else top = `<p class="kicker center">Put it in the right form</p>
+      <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}</p><p class="sub center">${esc(ex.hint)}</p>`;
+    frame(`${top}
+      <form id="ansF" class="answer" autocomplete="off">
+        <input id="ans" lang="pl" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
+        <button class="btn primary" type="submit">Check</button>
+      </form>
+      ${App.views.letters('ans')}
+      <div class="row center"><button class="btn tiny" id="hint" type="button">Hint</button><button class="btn tiny" id="idk" type="button">I don't know</button></div>`);
+    const input = $('#ans');
+    setTimeout(() => input.focus(), 60);
+    let hints = 0;
+    $('#hint').addEventListener('click', () => {
+      const a = ex.answers[0]; hints++;
+      input.value = a.slice(0, Math.min(a.length - 1, hints)); input.focus();
+      S.current.hinted = true;
+    });
+    $('#idk').addEventListener('click', () => submit(true));
+    if (ex.type === 'listen') {
+      const full = ex.before + ex.answers[0] + ex.after;
+      const play = rate => App.speech.say(full, rate);
+      $('#play').addEventListener('click', () => { play(); input.focus(); });
+      $('#slow').addEventListener('click', () => { play(0.6); input.focus(); });
+      $('#showText').addEventListener('click', e => { $('#masked').classList.remove('masked'); S.current.hinted = true; e.target.disabled = true; input.focus(); });
+      setTimeout(() => play(), 250);
+    }
+    $('#ansF').addEventListener('submit', e => { e.preventDefault(); submit(false); });
+    function submit(gaveUp) {
+      if (S.current.locked) return;
+      const val = input.value;
+      if (!gaveUp && !val.trim()) { input.focus(); return; }
+      S.current.locked = true;
+      input.disabled = true;
+      const r = gaveUp ? { result: 'wrong', expected: ex.answers[0] } : App.check.check(val, ex.answers);
+      let outcome = r.result === 'exact' ? 'right' : r.result;
+      if (outcome === 'right' && S.current.hinted) outcome = 'almost';
+      const detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
+        (outcome === 'almost' ? 'Correct, with a hint.' : '');
+      feedback(outcome, r.expected, (ex.why ? `<span class="why">${esc(ex.why)}</span>` : '') + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '');
+    }
+  }
+
+  /* ---- speaking: say it aloud, then compare ---- */
+  function renderSpeak(ex, w) {
+    const full = ex.before + ex.answers[0] + ex.after;
+    frame(`<p class="kicker center">Say it out loud in Polish</p>
+      <h2 class="center prompt">${esc(ex.en)}</h2>
+      <p class="sub center">Use: <b lang="pl">${esc(w.lemma)}</b>. Speak first, then check.</p>
+      <button class="btn primary big" id="reveal">Show the Polish</button>`);
+    $('#reveal').addEventListener('click', () => {
+      frame(`<p class="kicker center">Compare with what you said</p>
+        <p class="sub center">${esc(ex.en)}</p>
+        <p class="sentence" lang="pl">${esc(ex.before)}<b>${esc(ex.answers[0])}</b>${esc(ex.after)}</p>
+        <div class="center"><button class="btn play" id="again" type="button">${playIcon} Listen and repeat</button></div>
+        <div class="row two"><button class="btn big bad" id="no">Not quite</button><button class="btn big good" id="yes">I said it right</button></div>`);
+      App.speech.say(full);
+      $('#again').addEventListener('click', () => App.speech.say(full));
+      $('#no').addEventListener('click', () => answer(false));
+      $('#yes').addEventListener('click', () => answer(true));
+    });
+  }
+
+  /* ---- result panel ---- */
+  function feedback(outcome, expected, detail, fullSentence) {
+    const { w } = S.current;
+    const title = { right: 'Dobrze!', almost: 'Prawie! Almost', wrong: 'Not quite' }[outcome];
+    const panel = document.createElement('div');
+    panel.className = 'feedback ' + outcome;
+    panel.innerHTML = `
+      <h3>${title}</h3>
+      ${outcome !== 'right' ? `<p>Answer: <b lang="pl">${esc(expected)}</b> ${App.views.speakBtn(expected)}</p>` : ''}
+      ${detail ? `<p>${detail}</p>` : ''}
+      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)}</p>` : ''}
+      ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b>: ${esc(X.gloss(w))}</p>`}
+      <button class="btn primary big" id="cont">Continue</button>`;
+    $('#study .sbody').append(panel);
+    panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => App.speech.say(b.dataset.say)));
+    if (App.state.settings.autoSpeak) App.speech.say(fullSentence || expected);
+    const go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
+    $('#cont').addEventListener('click', go);
+    setTimeout(() => $('#cont')?.focus(), 30);
+    panel.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
+
+  async function answer(ok) {
+    const { w } = S.current;
+    if (S.current.answered) return;
+    S.current.answered = true;
+    const outcome = ok === 'almost' ? 'almost' : ok ? 'right' : 'wrong';
+    S.done++;
+    App.log.add();
+    if (outcome !== 'wrong') S.right++; else S.missed.add(w.id);
+    if (S.opts.graded) {
+      const latest = (await App.store.get(w.id)) || w; // don't overwrite changes made meanwhile (e.g. AI sentences)
+      latest.srs = App.srs.grade(latest.srs, outcome, App.state.settings);
+      w.srs = latest.srs;
+      await App.store.put(latest);
+    }
+    if (outcome === 'wrong') S.queue.splice(Math.min(S.queue.length, 3), 0, { id: w.id, noIntro: true });
+    next();
+  }
+
+  function summary() {
+    const missed = [...S.missed].map(word).filter(Boolean);
+    const pct = S.done ? Math.round(S.right / S.done * 100) : 0;
+    frame(`<div class="done">
+      <p class="kicker center">Session finished</p>
+      <h2 class="center">${pct >= 80 ? 'Świetnie!' : pct >= 50 ? 'Dobra robota!' : 'Ćwiczenie czyni mistrza.'}</h2>
+      <p class="center big-num">${S.right}<span>/${S.done}</span></p>
+      <p class="sub center">answers right</p>
+      ${missed.length ? `<h4>To look at again</h4><ul class="list">${missed.map(w => w.kind === 'grammar' ? `<li><a href="#grammar" data-close><span class="l" lang="pl">${esc(w.gram.before + w.gram.answers[0] + w.gram.after)}</span><span class="g">${esc(w.lemma)}</span></a></li>` : `<li><a href="#w-${w.id}" data-close><span class="l" lang="pl">${esc(w.lemma)}</span><span class="g">${esc(X.gloss(w))}</span></a></li>`).join('')}</ul>` : ''}
+      <button class="btn primary big" id="fin">Done</button></div>`);
+    $('#fin').addEventListener('click', close);
+    $('#study').querySelectorAll('[data-close]').forEach(a => a.addEventListener('click', close));
+    S.queue = [];
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!S || $('#study').hidden) return;
+    if (e.key === 'Escape') { $('#sClose')?.click(); return; }
+    if (e.key === 'Enter' && $('#cont') && !['ans', 'cont'].includes(document.activeElement?.id)) { e.preventDefault(); $('#cont').click(); return; }
+    if (S.current?.keys && !S.current.locked) S.current.keys(e);
+  });
+
+  App.study = { start, close };
+})(self.App = self.App || {});

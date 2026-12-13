@@ -1,0 +1,133 @@
+/* app.js — starts the app: loads words, routes between screens, offline handling. */
+(function (App) {
+  App.VERSION = '1.6.0';
+  App.state = { words: [], settings: App.store.settings() };
+  const $ = s => document.querySelector(s);
+
+  App.reload = async () => {
+    App.state.words = await App.store.all();
+    App.state.settings = App.store.settings();
+  };
+
+  App.route = () => {
+    const h = (location.hash || '#today').slice(1);
+    document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', h === a.dataset.tab || (h.startsWith('w-') && a.dataset.tab === 'words') || (h === 'packs' && a.dataset.tab === 'add')));
+    if (h.startsWith('w-')) App.views.wordDetail(h.slice(2));
+    else ({ add: App.views.add, grammar: App.gram.view, packs: App.views.packs, words: App.views.words, settings: App.views.more }[h] || App.views.today)();
+    $('#view').scrollTop = 0; window.scrollTo(0, 0);
+    App.views.header();
+  };
+
+  let toastTimer;
+  App.toast = msg => {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600);
+  };
+
+  /* in-page confirm dialog (window.confirm is unreliable in installed apps) */
+  App.confirm = (msg, onYes) => {
+    const d = document.createElement('div');
+    d.className = 'modal';
+    d.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true"><p>${App.util.esc(msg)}</p>
+      <div class="row two"><button class="btn" data-n>Cancel</button><button class="btn danger" data-y>Delete</button></div></div>`;
+    document.body.append(d);
+    d.querySelector('[data-n]').onclick = () => d.remove();
+    d.querySelector('[data-y]').onclick = () => { d.remove(); onYes(); };
+    d.querySelector('[data-n]').focus();
+  };
+
+  /* fill in (or refresh) a word from Wiktionary, keeping your own meanings, tags, sentence and progress */
+  App.enrich = async (w, interactive) => {
+    try {
+      const r = await App.wiktionary.lookup(w.lemma);
+      // pack words keep their exact word (so "drobne" doesn't turn into the adjective "drobny")
+      const strict = w.source === 'pack';
+      const fits = x => (!w.pos || w.pos === 'Phrase' || x.pos === w.pos) && (!strict || x.lemma === w.lemma);
+      const e = r.entries.find(fits) || (strict ? null : r.entries[0]);
+      if (!e) {
+        if (interactive) App.toast('Not found on Wiktionary');
+        if (w.pending) { w.pending = false; w.source = 'manual'; }
+        w.enrich = false; await App.store.put(w);
+        return false;
+      }
+      const own = (w.examples || []).filter(x => x.src); // pack + AI sentences stay
+      Object.assign(w, {
+        lemma: e.lemma, pos: w.pos === 'Phrase' ? w.pos : e.pos, gender: e.gender, aspect: e.aspect, related: e.related, forms: e.forms,
+        examples: [...own, ...e.examples.filter(x => !own.some(o => o.pl === x.pl))], allMeanings: e.meanings,
+        source: strict ? 'pack' : 'wiktionary', pending: false, enrich: false, wikt: true,
+        meanings: w.meanings.length ? w.meanings : e.meanings.slice(0, 3)
+      });
+      await App.store.put(w); await App.reload();
+      if (interactive) App.toast('Updated from Wiktionary');
+      return true;
+    } catch (err) {
+      if (interactive) App.toast(navigator.onLine ? 'Lookup failed, try again later' : 'You are offline');
+      return false;
+    }
+  };
+
+  /* start the optional AI helper in the background; never blocks anything */
+  let kickTimer;
+  App.aiKick = () => {
+    clearTimeout(kickTimer);
+    kickTimer = setTimeout(async () => {
+      if (!App.ai.automatic()) return;
+      const r = await App.ai.runQueue();
+      if (r.done && !document.body.classList.contains('studying')) {
+        App.toast(`AI helper improved ${r.done} word${r.done === 1 ? '' : 's'}`);
+        if (!/^#(add|settings)/.test(location.hash)) App.route();
+      }
+    }, 800);
+  };
+
+  async function fillPending() {
+    if (!navigator.onLine) return;
+    const pending = App.state.words.filter(w => w.pending);
+    const packs = App.state.words.filter(w => w.enrich && !w.pending).slice(0, 30); // gentle on Wiktionary: 30 per app start
+    if (!pending.length && !packs.length) return;
+    let n = 0;
+    for (const w of pending) if (await App.enrich(w)) n++;
+    for (const w of packs) { await App.enrich(w); await new Promise(r => setTimeout(r, 150)); }
+    if (n) { App.toast(`Filled in ${n} word${n > 1 ? 's' : ''} saved offline`); if (!document.body.classList.contains('studying')) App.route(); }
+  }
+  async function background() { await fillPending(); App.aiKick(); }
+
+  function netStatus() { $('#net').hidden = navigator.onLine; }
+
+  /* Polish letter keys + listen buttons inside screens */
+  document.addEventListener('click', e => {
+    const k = e.target.closest('[data-letter]');
+    if (k) {
+      const input = document.getElementById(k.closest('.letters').dataset.target);
+      if (input && !input.disabled) {
+        const s = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? s;
+        input.value = input.value.slice(0, s) + k.dataset.letter + input.value.slice(en);
+        input.focus(); input.setSelectionRange(s + 1, s + 1);
+      }
+      e.preventDefault(); return;
+    }
+    const sp = e.target.closest('#view [data-say]');
+    if (sp) { e.preventDefault(); App.speech.say(sp.dataset.say); }
+  });
+  // keep the keyboard open when tapping letter keys on phones
+  ['mousedown', 'touchstart'].forEach(t => document.addEventListener(t, e => {
+    if (e.target.closest('[data-letter]')) { e.preventDefault(); if (t === 'touchstart') e.target.closest('[data-letter]').click(); }
+  }, { passive: false }));
+
+  window.addEventListener('hashchange', App.route);
+  window.addEventListener('online', () => { netStatus(); background(); });
+  window.addEventListener('offline', netStatus);
+
+  (async function init() {
+    netStatus();
+    try { await App.reload(); }
+    catch (e) { $('#view').innerHTML = '<p class="card">This browser blocked storage (private mode?). Words cannot be saved here.</p>'; return; }
+    App.route();
+    App.store.persist();
+    background();
+    App.sync.now(); // optional: only does something when sync is connected
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      try { await navigator.serviceWorker.register('sw.js'); } catch (e) { /* offline install unavailable here */ }
+    }
+  })();
+})(self.App = self.App || {});
