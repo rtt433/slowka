@@ -68,7 +68,11 @@
     <p class="meta center">${App.views.meta(w)}</p>
     <ol class="defs">${w.meanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
     ${keyFormsHtml(w)}
-    ${w.examples[0] ? `<p class="example" lang="pl">${esc(w.examples[0].pl)}<small>${esc(w.examples[0].en)}</small></p>` : ''}`;
+    ${exampleHtml(w)}`;
+  const exampleHtml = w => {
+    const e = (w.sentence && w.sentence.pl) ? w.sentence : w.examples[0];
+    return e && e.pl ? `<p class="example" lang="pl">${esc(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</p>` : '';
+  };
 
   function render() {
     const { ex, w } = S.current;
@@ -99,7 +103,8 @@
       ? `<div class="head center"><h2 lang="pl">${esc(w.lemma)}</h2>${App.views.speakBtn(w.lemma)}</div>`
       : `<h2 class="center prompt">${esc(X.gloss(w))}</h2><p class="sub center">${esc(w.pos || '')}</p>`;
     frame(`<p class="kicker center">${ex.front === 'pl' ? 'What does it mean?' : 'Say it in Polish'}</p>
-      <button class="flash" id="flip">${front}<span class="sub">Tap to show</span></button>`);
+      <div class="flash" id="flip" role="button" tabindex="0">${front}<span class="sub">Tap to show</span></div>`);
+    $('#flip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#flip').click(); } });
     $('#flip').addEventListener('click', () => {
       frame(`<div class="flash open">${backHtml(w)}</div>
         <div class="row two"><button class="btn big bad" id="no">Didn't know</button><button class="btn big good" id="yes">Knew it</button></div>`);
@@ -221,8 +226,9 @@
       <h3>${title}</h3>
       ${outcome !== 'right' ? `<p>Answer: <b lang="pl">${esc(expected)}</b> ${App.views.speakBtn(expected)}</p>` : ''}
       ${detail ? `<p>${detail}</p>` : ''}
-      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)}</p>` : ''}
-      ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b>: ${esc(X.gloss(w))}</p>`}
+      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}</p>` : ''}
+      ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
+      ${!fullSentence && w.kind !== 'grammar' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
       <button class="btn primary big" id="cont">Continue</button>`;
     $('#study .sbody').append(panel);
     panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => App.speech.say(b.dataset.say)));

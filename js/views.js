@@ -303,7 +303,7 @@
         <ol class="defs">${w.meanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
         ${w.meaningsSource === 'ai' ? '<p class="sub"><span class="badge">AI</span> meanings written by AI; check them if something looks odd.</p>' : ''}
         ${w.aiTip ? `<p class="tip"><b>Tip</b> ${esc(w.aiTip)} <span class="badge">AI</span></p>` : ''}
-        ${w.sentence ? `<blockquote lang="pl">${esc(w.sentence.pl)}${w.sentence.en ? `<small>${esc(w.sentence.en)}</small>` : ''}</blockquote>` : ''}
+        ${w.sentence ? `<blockquote lang="pl">${esc(w.sentence.pl)} ${speakBtn(w.sentence.pl)}${w.sentence.en ? `<small>${esc(w.sentence.en)}</small>` : ''}</blockquote>` : ''}
         ${w.tags.length ? `<p class="row wrap">${w.tags.map(t => `<span class="chip on small">${esc(t)}</span>`).join('')}</p>` : ''}
         <p class="sub">${w.srs.introduced ? `Next review: ${due} · seen ${w.srs.seen}× · ${w.srs.right} right` : 'Not studied yet'}</p>
         <div class="row two actions"><button class="btn primary" id="practise1">Practise</button><button class="btn" id="edit">Edit</button></div>
@@ -477,7 +477,7 @@
           <button class="btn ${left ? 'primary' : ''}" data-addpack="${p.id}" ${left ? '' : 'disabled'}>${left ? `Add ${left} word${left === 1 ? '' : 's'}` : '✓ All added'}</button>
           <details><summary>Choose words</summary>
             <ul class="picks">${p.items.map((it, i) => `<li><label class="check"><input type="checkbox" value="${i}" ${have.has(it[0]) ? 'checked disabled' : 'checked'}>
-              <span><b lang="pl">${esc(it[0])}</b>: ${esc(it[2])}<small lang="pl">${esc(it[3])}</small></span></label></li>`).join('')}</ul>
+              <span><b lang="pl">${esc(it[0])}</b> ${speakBtn(it[0])}: ${esc(it[2])}<small lang="pl">${esc(it[3])} ${speakBtn(it[3])}</small></span></label></li>`).join('')}</ul>
             ${left ? `<button class="btn primary" data-addpack="${p.id}">Add ticked words</button>` : ''}
           </details>
         </section>`;
