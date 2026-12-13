@@ -73,6 +73,36 @@
     return rows.filter(r => r[1] && r[1].replace(/[\s/]/g, ''));
   }
 
+  /* Compact table for flashcards / new-word cards: {head, rows, note} or null */
+  function cardTable(w) {
+    if (isNoun(w)) {
+      const rows = [['nom', 'Mianownik', 'To jest…'], ['gen', 'Dopełniacz', 'Nie ma…'], ['acc', 'Biernik', 'Widzę…'], ['loc', 'Miejscownik', 'o…'], ['ins', 'Narzędnik', 'z…']]
+        .map(([c, pl, cue]) => [`${pl}<small>${cue}</small>`, f(w, c + '|s').join(', '), f(w, c + '|p').join(', ')]);
+      return { head: ['', 'singular', 'plural'], rows };
+    }
+    if (isVerb(w)) {
+      const t = nonPastTense(w);
+      const p = partners(w);
+      const rows = [];
+      if (t) [['1|s', 'ja', '1|p', 'my'], ['2|s', 'ty', '2|p', 'wy'], ['3|s', 'on / ona', '3|p', 'oni / one']]
+        .forEach(([a, la, b, lb]) => rows.push([`${la} · ${lb}`, one(w, a + '|' + t), one(w, b + '|' + t)]));
+      if (one(w, '3|s|m|past')) rows.push(['past: on · ona', one(w, '3|s|m|past'), one(w, '3|s|f|past')]);
+      if (one(w, '3|p|vr|past')) rows.push(['past: oni · one', one(w, '3|p|vr|past'), one(w, '3|p|nv|past')]);
+      if (one(w, '2|s|impr')) rows.push(['command: ty · wy', one(w, '2|s|impr'), one(w, '2|p|impr')]);
+      const note = [t === 'fut' ? 'Perfective: these forms are the future (no present).' : t === 'pres' ? `Future: będę ${one(w, 'inf') || w.lemma}` : '',
+        p.words.length ? `${p.label} partner: ${p.words.join(', ')}` : ''].filter(Boolean);
+      return { head: ['', t === 'fut' ? 'future' : 'present', ''], rows, note };
+    }
+    if (isAdj(w)) {
+      const g = (c, x) => one(w, c + '|' + x + '|s') || one(w, c + '|m//n|s');
+      const rows = [['To jest… (m / f / n)', [g('nom', 'm'), g('nom', 'f'), g('nom', 'n')].filter(Boolean).join(' / '), ''],
+        ['plural (men / other)', [one(w, 'vr|nom|p'), one(w, 'nv|nom|p')].filter(Boolean).join(' / '), ''],
+        ['Nie ma… (m / f)', [g('gen', 'm'), g('gen', 'f')].filter(Boolean).join(' / '), '']];
+      return { head: [], rows };
+    }
+    return null;
+  }
+
   /* Full tables as {title, head:[], rows:[[label, ...cells]]} */
   function tables(w) {
     const out = [];
@@ -158,5 +188,5 @@
     return [...s].filter(x => x && !/\s/.test(x));
   }
 
-  App.grammar = { keyForms, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
+  App.grammar = { keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
 })(self.App = self.App || {});

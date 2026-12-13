@@ -60,6 +60,16 @@
   }
 
   const keyFormsHtml = w => {
+    const t = G.cardTable(w);
+    if (t) {
+      const rows = t.rows.filter(r => r[1] || r[2]);
+      if (rows.length) {
+        const cols = t.head.length ? t.head.length : 2;
+        return `<table class="mini">${t.head.length ? `<thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
+          <tbody>${rows.map(r => `<tr><th>${r[0]}</th>${r.slice(1, cols).map(c => `<td lang="pl">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+          ${(t.note || []).map(n => `<p class="sub">${esc(n)}</p>`).join('')}`;
+      }
+    }
     const kf = G.keyForms(w);
     return kf.length ? `<dl class="forms">${kf.map(([k, v]) => `<dt>${esc(k)}</dt><dd lang="pl">${esc(v)}</dd>`).join('')}</dl>` : '';
   };

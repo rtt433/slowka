@@ -298,3 +298,9 @@ details.sect[open] > summary { margin-bottom: 6px; }
 .example .speak, blockquote .speak, .picks .speak, .feedback .sub .speak { min-height: 28px; min-width: 28px; padding: 2px; vertical-align: middle; }
 .example .speak svg, blockquote .speak svg, .picks .speak svg, .feedback .sub .speak svg { width: 18px; height: 18px; }
 .flash:not(.open) { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+.mini { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 15px; }
+.mini th, .mini td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mini thead th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.mini tbody th { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
+.mini tbody th small { display: block; font-size: 12px; opacity: .8; }
+.mini td { font-weight: 600; }
