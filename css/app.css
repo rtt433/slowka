@@ -304,3 +304,4 @@ details.sect[open] > summary { margin-bottom: 6px; }
 .mini tbody th { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
 .mini tbody th small { display: block; font-size: 12px; opacity: .8; }
 .mini td { font-weight: 600; }
+.feedback .en { display: block; font-style: italic; margin-top: 2px; }

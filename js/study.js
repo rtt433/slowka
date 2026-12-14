@@ -152,6 +152,7 @@
     else if (ex.type === 'listen') top = `<p class="kicker center">Listen and write the missing word</p>
       <div class="center"><button class="btn big play" id="play" type="button">${playIcon} Play sentence</button></div>
       <p class="sentence masked" id="masked" lang="pl"><span class="m">${esc(ex.before)}</span><span class="blank">____</span><span class="m">${esc(ex.after)}</span></p>
+      ${ex.en ? `<p class="sub center" id="listenEn" hidden><i>${esc(ex.en)}</i></p>` : ''}
       <div class="row center"><button class="btn tiny" id="showText" type="button">Show the text</button><button class="btn tiny" id="slow" type="button">Slower</button></div>`;
     else if (ex.type === 'gram') {
       const L = App.lessons.list.find(l => l.id === ex.lesson);
@@ -184,7 +185,7 @@
       const play = rate => App.speech.say(full, rate);
       $('#play').addEventListener('click', () => { play(); input.focus(); });
       $('#slow').addEventListener('click', () => { play(0.6); input.focus(); });
-      $('#showText').addEventListener('click', e => { $('#masked').classList.remove('masked'); e.target.disabled = true; input.focus(); });
+      $('#showText').addEventListener('click', e => { $('#masked').classList.remove('masked'); if ($('#listenEn')) $('#listenEn').hidden = false; e.target.disabled = true; input.focus(); });
       setTimeout(() => play(), 250);
     }
     $('#ansF').addEventListener('submit', e => { e.preventDefault(); submit(false); });
@@ -201,7 +202,7 @@
         (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
         (r.result === 'wrong' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
-      feedback(outcome, r.expected, explain + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '');
+      feedback(outcome, r.expected, explain + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '', ex.en);
     }
   }
 
@@ -227,7 +228,7 @@
   }
 
   /* ---- result panel ---- */
-  function feedback(outcome, expected, detail, fullSentence) {
+  function feedback(outcome, expected, detail, fullSentence, en) {
     const { w } = S.current;
     const title = { right: 'Dobrze!', almost: 'Prawie! Almost', wrong: 'Not quite' }[outcome];
     const panel = document.createElement('div');
@@ -236,7 +237,7 @@
       <h3>${title}</h3>
       ${outcome !== 'right' ? `<p>Answer: <b lang="pl">${esc(expected)}</b> ${App.views.speakBtn(expected)}</p>` : ''}
       ${detail ? `<p>${detail}</p>` : ''}
-      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}</p>` : ''}
+      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}${en ? `<small class="en">${esc(en)}</small>` : ''}</p>` : ''}
       ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
       ${!fullSentence && w.kind !== 'grammar' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
       <button class="btn primary big" id="cont">Continue</button>`;
