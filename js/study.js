@@ -184,7 +184,7 @@
       const play = rate => App.speech.say(full, rate);
       $('#play').addEventListener('click', () => { play(); input.focus(); });
       $('#slow').addEventListener('click', () => { play(0.6); input.focus(); });
-      $('#showText').addEventListener('click', e => { $('#masked').classList.remove('masked'); S.current.hinted = true; e.target.disabled = true; input.focus(); });
+      $('#showText').addEventListener('click', e => { $('#masked').classList.remove('masked'); e.target.disabled = true; input.focus(); });
       setTimeout(() => play(), 250);
     }
     $('#ansF').addEventListener('submit', e => { e.preventDefault(); submit(false); });
@@ -198,9 +198,9 @@
       let outcome = r.result === 'exact' ? 'right' : r.result;
       if (outcome === 'right' && S.current.hinted) outcome = 'almost';
       const detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
-        (outcome === 'almost' ? 'Correct, with a hint.' : '');
+        (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
-        (outcome !== 'right' && r.result !== 'almost' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
+        (r.result === 'wrong' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
       feedback(outcome, r.expected, explain + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '');
     }
   }

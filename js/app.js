@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.6.5';
+  App.VERSION = '1.6.6';
   App.state = { words: [], settings: App.store.settings() };
   const $ = s => document.querySelector(s);
 
