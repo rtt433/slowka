@@ -29,6 +29,10 @@
     const day0 = App.util.startOfDay(), D = App.util.DAY;
     const tomorrow = studyable.filter(w => w.srs.introduced && w.srs.due >= day0 + D && w.srs.due < day0 + 2 * D).length;
     const week = studyable.filter(w => w.srs.introduced && w.srs.due >= day0 + D && w.srs.due < day0 + 8 * D).length;
+    const now = Date.now(), GAP = App.repeatGap;
+    const repeat = studyable.filter(w => w.srs.introducedAt && !w.srs.repeatDone && now - w.srs.introducedAt < 3 * D);
+    const repeatReady = repeat.filter(w => now - w.srs.introducedAt >= GAP);
+    const readyAt = repeat.length && !repeatReady.length ? new Date(Math.min(...repeat.map(w => w.srs.introducedAt)) + GAP).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
     const log = App.log.summary(), goal = st.dailyGoal || 20, pct = Math.min(100, Math.round(log.today / goal * 100));
 
     if (!all.length) {
@@ -63,6 +67,11 @@
           <div class="bar"><i style="width:${pct}%"></i></div>
         </div>
       </section>
+      ${repeat.length ? `<section class="card repeat">
+        <div><b>Second round</b>
+        <p class="sub">${repeat.length} new word${repeat.length === 1 ? '' : 's'} from ${repeat.every(w => w.srs.introducedOn === day0) ? 'today' : 'your last session'}. Going through them again a few hours later makes them stick. It doesn't change your review schedule.${readyAt ? ` Best from ${readyAt}.` : ''}</p></div>
+        <button class="btn ${readyAt ? '' : 'primary'} big" id="repeat">${readyAt ? 'Do it now anyway' : 'Start second round'}</button>
+      </section>` : ''}
       <section class="stats">
         <a href="#words"><strong>${words.length}</strong><span>words</span></a>
         <a href="#words"><strong>${learning}</strong><span>learning</span></a>
@@ -86,6 +95,7 @@
         </div>
       </details>` : ''}`;
     $('#start')?.addEventListener('click', () => App.study.start([...due, ...fresh], { graded: true }));
+    $('#repeat')?.addEventListener('click', () => App.study.start(App.util.shuffle(repeatReady.length ? repeatReady : repeat), { graded: false, repeat: true }));
     $('#extra')?.addEventListener('click', () => {
       const soon = studyable.filter(w => w.srs.introduced).sort((a, b) => a.srs.due - b.srs.due).slice(0, 10);
       App.study.start(soon, { graded: true });

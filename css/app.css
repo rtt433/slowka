@@ -305,3 +305,5 @@ details.sect[open] > summary { margin-bottom: 6px; }
 .mini tbody th small { display: block; font-size: 12px; opacity: .8; }
 .mini td { font-weight: 600; }
 .feedback .en { display: block; font-style: italic; margin-top: 2px; }
+.card.repeat { display: grid; gap: 10px; border-left: 4px solid var(--red); }
+.card.repeat .sub { margin: 4px 0 0; }

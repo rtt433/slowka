@@ -10,7 +10,7 @@
   function start(words, opts = {}) {
     words = words.filter(w => !w.pending && w.meanings.length);
     if (!words.length) { App.toast('No words to practise here yet'); return; }
-    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), total: words.length, current: null };
+    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), repeated: new Set(), total: words.length, current: null };
     $('#study').hidden = false;
     document.body.classList.add('studying');
     next();
@@ -101,7 +101,7 @@
       if (App.state.settings.autoSpeak) App.speech.say(w.lemma);
       $('#ok').addEventListener('click', async () => {
         if (S.opts.graded) {
-          w.srs.introduced = true; w.srs.introducedOn = App.util.startOfDay(); w.srs.due = Date.now();
+          w.srs.introduced = true; w.srs.introducedOn = App.util.startOfDay(); w.srs.introducedAt = Date.now(); w.srs.due = Date.now();
           await App.store.put(w);
           S.queue.splice(Math.min(S.queue.length, 2), 0, { id: w.id, noIntro: true });
           S.total++;
@@ -265,6 +265,12 @@
       w.srs = latest.srs;
       await App.store.put(latest);
     }
+    if (S.opts.repeat && !S.repeated.has(w.id)) { // second round: doesn't move the schedule, just ticks the word off
+      S.repeated.add(w.id);
+      const latest = (await App.store.get(w.id)) || w;
+      latest.srs.repeatDone = true; w.srs.repeatDone = true;
+      await App.store.put(latest);
+    }
     if (outcome === 'wrong') S.queue.splice(Math.min(S.queue.length, 3), 0, { id: w.id, noIntro: true });
     next();
   }
@@ -273,7 +279,9 @@
     const missed = [...S.missed].map(word).filter(Boolean);
     S.finished = true; S.queue = [];
     const pct = S.answered ? Math.round(S.right / S.answered * 100) : 100;
-    const learned = S.learned ? `<p class="sub center">+ ${S.learned} new word${S.learned === 1 ? '' : 's'} learned</p>` : '';
+    const at = new Date(Date.now() + App.repeatGap).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const learned = S.learned ? `<p class="sub center">+ ${S.learned} new word${S.learned === 1 ? '' : 's'} learned</p>
+      <p class="note center">Second round: go through these ${S.learned} words again from ${at} (this evening is perfect). It'll be waiting on the Today screen.</p>` : '';
     frame(`<div class="done">
       <p class="kicker center">Session finished</p>
       <h2 class="center">${pct >= 80 ? 'Świetnie!' : pct >= 50 ? 'Dobra robota!' : 'Ćwiczenie czyni mistrza.'}</h2>
