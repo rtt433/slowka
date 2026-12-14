@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.6.4';
+  App.VERSION = '1.6.5';
   App.state = { words: [], settings: App.store.settings() };
   const $ = s => document.querySelector(s);
 
@@ -127,7 +127,19 @@
     background();
     App.sync.now(); // optional: only does something when sync is connected
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      try { await navigator.serviceWorker.register('sw.js'); } catch (e) { /* offline install unavailable here */ }
+      try {
+        const hadController = !!navigator.serviceWorker.controller;
+        const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+        // iPhone home-screen apps are often resumed, not restarted: check for a new version each time the app comes back
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+        let reloading = false;
+        const reloadWhenSafe = () => {
+          if (reloading) return;
+          if (document.body.classList.contains('studying')) { setTimeout(reloadWhenSafe, 2000); return; } // never mid-session
+          reloading = true; location.reload();
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { App.toast && App.toast('Updating to the new version…'); reloadWhenSafe(); } });
+      } catch (e) { /* offline install unavailable here */ }
     }
   })();
 })(self.App = self.App || {});

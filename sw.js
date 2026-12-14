@@ -1,6 +1,6 @@
 /* sw.js — makes the app work offline. Bump VERSION whenever you change any file,
    so phones pick up the new version. Wiktionary lookups are never cached here. */
-const VERSION = 'slowka-v1.6.4';
+const VERSION = 'slowka-v1.6.5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/util.js', 'js/check.js', 'js/srs.js', 'js/grammar.js', 'js/explain.js', 'js/store.js', 'js/wiktionary.js',
@@ -9,7 +9,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
