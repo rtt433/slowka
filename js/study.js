@@ -10,7 +10,7 @@
   function start(words, opts = {}) {
     words = words.filter(w => !w.pending && w.meanings.length);
     if (!words.length) { App.toast('No words to practise here yet'); return; }
-    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, right: 0, missed: new Set(), total: words.length, current: null };
+    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), total: words.length, current: null };
     $('#study').hidden = false;
     document.body.classList.add('studying');
     next();
@@ -47,15 +47,16 @@
   }
 
   function frame(inner) {
-    const pct = Math.round((S.done / Math.max(1, S.done + S.queue.length + 1)) * 100);
+    const left = S.finished ? 0 : S.queue.length + 1;
+    const pct = Math.round((S.done / Math.max(1, S.done + left)) * 100);
     $('#study').innerHTML = `
       <div class="shead">
         <button class="icon" id="sClose" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <span class="sub">${S.done}/${S.done + S.queue.length + 1}</span>
+        <span class="sub">${S.done}/${S.done + left}</span>
       </div>
       <div class="sbody">${inner}</div>`;
-    $('#sClose').addEventListener('click', () => (S.done ? summary() : close()));
+    $('#sClose').addEventListener('click', () => (S.done && !S.finished ? summary() : close()));
     $('#study').querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); App.speech.say(b.dataset.say); }));
   }
 
@@ -105,7 +106,7 @@
           S.queue.splice(Math.min(S.queue.length, 2), 0, { id: w.id, noIntro: true });
           S.total++;
         }
-        S.done++; next();
+        S.learned++; S.done++; next();
       });
       return;
     }
@@ -255,7 +256,7 @@
     if (S.current.answered) return;
     S.current.answered = true;
     const outcome = ok === 'almost' ? 'almost' : ok ? 'right' : 'wrong';
-    S.done++;
+    S.done++; S.answered++;
     App.log.add();
     if (outcome !== 'wrong') S.right++; else S.missed.add(w.id);
     if (S.opts.graded) {
@@ -270,12 +271,15 @@
 
   function summary() {
     const missed = [...S.missed].map(word).filter(Boolean);
-    const pct = S.done ? Math.round(S.right / S.done * 100) : 0;
+    S.finished = true; S.queue = [];
+    const pct = S.answered ? Math.round(S.right / S.answered * 100) : 100;
+    const learned = S.learned ? `<p class="sub center">+ ${S.learned} new word${S.learned === 1 ? '' : 's'} learned</p>` : '';
     frame(`<div class="done">
       <p class="kicker center">Session finished</p>
       <h2 class="center">${pct >= 80 ? 'Świetnie!' : pct >= 50 ? 'Dobra robota!' : 'Ćwiczenie czyni mistrza.'}</h2>
-      <p class="center big-num">${S.right}<span>/${S.done}</span></p>
-      <p class="sub center">answers right</p>
+      ${S.answered ? `<p class="center big-num">${S.right}<span>/${S.answered}</span></p>
+      <p class="sub center">answers right</p>` : ''}
+      ${learned}
       ${missed.length ? `<h4>To look at again</h4><ul class="list">${missed.map(w => w.kind === 'grammar' ? `<li><a href="#grammar" data-close><span class="l" lang="pl">${esc(w.gram.before + w.gram.answers[0] + w.gram.after)}</span><span class="g">${esc(w.lemma)}</span></a></li>` : `<li><a href="#w-${w.id}" data-close><span class="l" lang="pl">${esc(w.lemma)}</span><span class="g">${esc(X.gloss(w))}</span></a></li>`).join('')}</ul>` : ''}
       <button class="btn primary big" id="fin">Done</button></div>`);
     $('#fin').addEventListener('click', close);
