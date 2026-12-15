@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.7.0';
+  App.VERSION = '1.7.1';
   App.repeatGap = 2 * 60 * 60 * 1000; // second round of new words opens 2 h after you met them
   App.state = { words: [], settings: App.store.settings() };
   const $ = s => document.querySelector(s);
