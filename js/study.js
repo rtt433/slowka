@@ -243,7 +243,7 @@
       ${!fullSentence && w.kind !== 'grammar' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
       <button class="btn primary big" id="cont">Continue</button>`;
     $('#study .sbody').append(panel);
-    panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => App.speech.say(b.dataset.say)));
+    panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); App.speech.say(b.dataset.say); }));
     if (App.state.settings.autoSpeak) App.speech.say(fullSentence || expected);
     const go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
     $('#cont').addEventListener('click', go);

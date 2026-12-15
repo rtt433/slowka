@@ -36,10 +36,11 @@
       const p = silent.play(); if (p && p.catch) p.catch(() => { });
     } catch (e) { }
   }
-  // the first tap of a visit unlocks media playback (then again before each sentence)
+  // the first tap of a visit unlocks media playback (once; replaying it before every sentence made speech stutter)
   ['touchend', 'click'].forEach(ev => document.addEventListener(ev, unmute, { capture: true, passive: true, once: true }));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') playbackSession(); });
 
+  let lastText = '', lastAt = 0;
   let current = 0; // id of the latest say(); older ones never trigger a fallback
 
   function speak(text, rate, voice, id, onFail) {
@@ -51,14 +52,19 @@
     u.onstart = () => { started = true; };
     u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') fail(); };
     speechSynthesis.speak(u);
-    if (onFail) setTimeout(fail, 1500);
+    // only give up on the chosen voice if nothing is playing at all (a slow start is fine)
+    if (onFail) setTimeout(() => { if (!speechSynthesis.speaking) fail(); }, 2500);
   }
 
   function say(text, rate = 0.9) {
     if (!self.speechSynthesis || !text) return false;
+    const now = Date.now();
+    if (text === lastText && now - lastAt < 400) return true; // the same tap arriving twice: don't restart
+    lastText = text; lastAt = now;
     const id = ++current;
-    unmute();
-    speechSynthesis.cancel();
+    playbackSession();
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (busy) speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume(); // iOS can get stuck paused after the app was in the background
     const voice = pickVoice();
     const fallback = () => {
@@ -66,7 +72,8 @@
       speechSynthesis.cancel();
       setTimeout(() => id === current && speak(text, rate, null, id, null), 50); // let iOS pick its default Polish voice
     };
-    setTimeout(() => id === current && speak(text, rate, voice, id, voice ? fallback : null), 30); // iOS drops speak() right after cancel()
+    const go = () => id === current && speak(text, rate, voice, id, voice ? fallback : null);
+    if (busy) setTimeout(go, 80); else go(); // iOS drops speak() right after cancel(), so only wait when we had to cancel
     return true;
   }
 
