@@ -82,7 +82,7 @@
     ${exampleHtml(w)}`;
   const exampleHtml = w => {
     const e = (w.sentence && w.sentence.pl) ? w.sentence : w.examples[0];
-    return e && e.pl ? `<p class="example" lang="pl">${esc(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small>${esc(e.en)}</small>` : ''}</p>` : '';
+    return e && e.pl ? `<p class="example" lang="pl">${esc(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small class="en">${esc(e.en)}</small>` : ''}</p>` : '';
   };
 
   function render() {
