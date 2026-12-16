@@ -1,6 +1,15 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.7.4';
+  App.VERSION = '1.7.5';
+  async function updatePackSentences() { // swap old infinitive sentences in words added from packs
+    const U = App.packs?.sentenceUpdates || {}, changed = [];
+    for (const w of App.state.words || []) {
+      let hit = false;
+      (w.examples || []).forEach(e => { const n = U[e.pl]; if (n && e.src === 'pack') { [e.pl, e.en, e.hit] = n; hit = true; } });
+      if (hit) { w.updated = Date.now(); changed.push(w); }
+    }
+    if (changed.length) { await App.store.putMany(changed); await App.reload(); }
+  }
   App.repeatGap = 2 * 60 * 60 * 1000; // second round of new words opens 2 h after you met them
   App.state = { words: [], settings: App.store.settings() };
   const $ = s => document.querySelector(s);
@@ -121,7 +130,7 @@
 
   (async function init() {
     netStatus();
-    try { await App.reload(); }
+    try { await App.reload(); await updatePackSentences(); }
     catch (e) { $('#view').innerHTML = '<p class="card">This browser blocked storage (private mode?). Words cannot be saved here.</p>'; return; }
     App.route();
     App.store.persist();

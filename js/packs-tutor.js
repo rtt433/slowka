@@ -24,7 +24,7 @@
         ['odkładać', 'Verb', 'to put aside; to save (money); to postpone', 'Odkładam pieniądze na nowy samochód.', "I'm saving money for a new car.", 'Odkładam'],
         ['założyć', 'Verb', 'to put on (clothes); to found; to assume', 'Załóż czapkę, jest zimno.', "Put a hat on, it's cold.", 'Załóż'],
         ['rozłożyć', 'Verb', 'to unfold; to set up (e.g. a tent)', 'Rozłożyliśmy namiot nad jeziorem.', 'We pitched the tent by the lake.', 'Rozłożyliśmy'],
-        ['ułożyć', 'Verb', 'to arrange, put together (a plan, a puzzle)', 'Musimy ułożyć plan na jutro.', 'We need to put together a plan for tomorrow.', 'ułożyć']
+        ['ułożyć', 'Verb', 'to arrange, put together (a plan, a puzzle)', 'Ułożymy plan na jutro.', "We'll put together a plan for tomorrow.", 'Ułożymy']
       ]
     },
     {
@@ -36,7 +36,7 @@
         ['dreszcze', 'Noun', 'chills, shivers', 'Mam dreszcze i boli mnie głowa.', 'I have chills and a headache.', 'dreszcze'],
         ['kręcić się w głowie', 'Phrase', 'to feel dizzy (kręci mi się w głowie)', 'Kręci mi się w głowie.', 'I feel dizzy.', 'Kręci'],
         ['co pana sprowadza', 'Phrase', 'what brings you here? (doctor to patient)', 'Dzień dobry, co pana sprowadza?', 'Hello, what brings you here?', 'co pana sprowadza'],
-        ['umówić się', 'Verb', 'to make an appointment; to arrange to meet', 'Chciałbym się umówić na wizytę.', "I'd like to make an appointment.", 'umówić'],
+        ['umówić się', 'Verb', 'to make an appointment; to arrange to meet', 'Pacjent umówił się na wizytę na wtorek.', 'The patient made an appointment for Tuesday.', 'umówił'],
         ['poczekalnia', 'Noun', 'waiting room', 'W poczekalni siedzi kilka osób.', 'A few people are sitting in the waiting room.', 'poczekalni'],
         ['gabinet', 'Noun', "(doctor's) consulting room, office", 'Lekarz zaprasza do gabinetu.', 'The doctor invites you into the consulting room.', 'gabinetu'],
         ['badać', 'Verb', 'to examine (pf. zbadać)', 'Lekarz bada pacjenta.', 'The doctor is examining the patient.', 'bada'],
@@ -45,7 +45,7 @@
         ['bez recepty', 'Phrase', 'over the counter (no prescription)', 'Ten lek jest dostępny bez recepty.', 'This medicine is available over the counter.', 'bez recepty'],
         ['uczulony', 'Adjective', 'allergic (to: na + acc.)', 'Jestem uczulony na penicylinę.', "I'm allergic to penicillin.", 'uczulony'],
         ['wyzdrowieć', 'Verb', 'to recover, get better', 'Szybko wyzdrowiejesz.', "You'll get better quickly.", 'wyzdrowiejesz'],
-        ['zarażać', 'Verb', 'to infect (others)', 'Zostań w domu, żeby nie zarażać innych.', "Stay at home so you don't infect others.", 'zarażać'],
+        ['zarażać', 'Verb', 'to infect (others)', 'Chory kolega zaraża całe biuro.', 'A sick colleague is infecting the whole office.', 'zaraża'],
         ['pogotowie', 'Noun', 'ambulance (service), emergency service', 'Zadzwoń po pogotowie!', 'Call an ambulance!', 'pogotowie']
       ]
     },
@@ -58,7 +58,7 @@
         ['sprawca', 'Noun', 'perpetrator (≠ sprawa, matter)', 'Policja szuka sprawcy.', 'The police are looking for the perpetrator.', 'sprawcy'],
         ['posterunek', 'Noun', '(police) station', 'Poszła na posterunek policji.', 'She went to the police station.', 'posterunek'],
         ['protokół', 'Noun', 'official report, record', 'Proszę podpisać protokół.', 'Please sign the report.', 'protokół'],
-        ['zastrzec', 'Verb', 'to block (a card); to reserve (a right) — ≠ zastrzelić, to shoot!', 'Muszę zastrzec kartę.', 'I have to block my card.', 'zastrzec'],
+        ['zastrzec', 'Verb', 'to block (a card); to reserve (a right) — ≠ zastrzelić, to shoot!', 'Bank od razu zastrzegł moją kartę.', 'The bank blocked my card straight away.', 'zastrzegł'],
         ['tłoczno', 'Adverb', 'crowded (było tłoczno; adj. zatłoczony)', 'W metrze było tłoczno.', 'It was crowded on the metro.', 'tłoczno'],
         ['brakować', 'Verb', 'to be missing, be lacking (+ gen.)', 'W torebce brakuje portfela.', 'The wallet is missing from the handbag.', 'brakuje'],
         ['zgubić', 'Verb', 'to lose', 'Zgubiłem klucze.', "I've lost my keys.", 'Zgubiłem'],
@@ -89,8 +89,8 @@
         ['bagaż podręczny', 'Phrase', 'carry-on baggage', 'Armia nie zapłaci za bagaż podręczny.', "The army won't pay for carry-on baggage.", 'bagaż podręczny'],
         ['karta pokładowa', 'Phrase', 'boarding pass', 'Proszę pokazać kartę pokładową.', 'Please show your boarding pass.', 'kartę pokładową'],
         ['miejscówka', 'Noun', 'seat reservation (train)', 'W Intercity miejscówka jest obowiązkowa.', 'Seat reservations are compulsory on Intercity.', 'miejscówka'],
-        ['wsiąść', 'Verb', 'to get on / into (do + gen.)', 'Musi pan wsiąść do pociągu do Krakowa.', 'You have to get on the train to Kraków.', 'wsiąść'],
-        ['dopłacić', 'Verb', 'to pay extra', 'Musi pan dopłacić sto złotych.', 'You have to pay an extra hundred złoty.', 'dopłacić'],
+        ['wsiąść', 'Verb', 'to get on / into (do + gen.)', 'Wsiedliśmy do pociągu do Krakowa.', 'We got on the train to Kraków.', 'Wsiedliśmy'],
+        ['dopłacić', 'Verb', 'to pay extra', 'Dopłacę sto złotych.', "I'll pay an extra hundred złoty.", 'Dopłacę'],
         ['zniżka', 'Noun', 'discount', 'Czy jest zniżka dla wojska?', 'Is there a military discount?', 'zniżka'],
         ['taryfa', 'Noun', 'rate, tariff (e.g. taxi)', 'W nocy obowiązuje druga taryfa.', 'At night the second (night) rate applies.', 'taryfa'],
         ['zawyżać', 'Verb', 'to inflate (a price), overcharge', 'Taksówkarz zawyża cenę.', 'The taxi driver is overcharging.', 'zawyża']
@@ -158,7 +158,7 @@
         ['wynik', 'Noun', 'result', 'Wyniki testów są dobre.', 'The test results are good.', 'Wyniki'],
         ['analiza danych', 'Phrase', 'data analysis', 'Możesz zrobić analizę danych?', 'Can you do the data analysis?', 'analizę danych'],
         ['dowiedzieć się', 'Verb', 'to find out, learn (information)', 'Dowiedziałem się o tym wczoraj.', 'I found out about it yesterday.', 'Dowiedziałem'],
-        ['wyjaśnić', 'Verb', 'to explain (impf. wyjaśniać)', 'Musimy wyjaśnić technikom nowe procedury.', 'We have to explain the new procedures to the technicians.', 'wyjaśnić'],
+        ['wyjaśnić', 'Verb', 'to explain (impf. wyjaśniać)', 'Kierownik wyjaśnił technikom nowe procedury.', 'The manager explained the new procedures to the technicians.', 'wyjaśnił'],
         ['norma', 'Noun', 'standard, norm (spełniać normy = meet standards)', 'Sprzęt spełnia normy.', 'The equipment meets the standards.', 'normy'],
         ['posiłek', 'Noun', 'meal', 'Armia płaci za posiłki.', 'The army pays for meals.', 'posiłki'],
         ['ciekawe, czy', 'Phrase', 'I wonder whether…', 'Ciekawe, czy pociąg przyjedzie na czas.', 'I wonder if the train will arrive on time.', 'Ciekawe, czy']
