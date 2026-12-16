@@ -82,7 +82,7 @@
   }
 
   /* ---- settings ---- */
-  const DEFAULTS = { newPerDay: 10, almostCounts: true, sessionSize: 30, autoSpeak: false, tagsKnown: ['Krok po kroku', 'Street'] };
+  const DEFAULTS = { newPerDay: 10, almostCounts: true, sessionSize: 30, autoSpeak: false, speakAnswers: true, tagsKnown: ['Krok po kroku', 'Street'] };
   function settings() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('slowka.settings') || '{}')); }
     catch { return Object.assign({}, DEFAULTS); }

@@ -244,7 +244,10 @@
       <button class="btn primary big" id="cont">Continue</button>`;
     $('#study .sbody').append(panel);
     panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); App.speech.say(b.dataset.say); }));
-    if (App.state.settings.autoSpeak) App.speech.say(fullSentence || expected);
+    if (App.state.settings.speakAnswers !== false) { // play the Polish right away (for multiple choice that's the word, not the English option)
+      const ex = S.current.ex;
+      App.speech.say(fullSentence || (ex.dir ? w.lemma : expected));
+    }
     const go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
     $('#cont').addEventListener('click', go);
     setTimeout(() => $('#cont')?.focus(), 30);

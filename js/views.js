@@ -407,7 +407,8 @@
         <label class="check"><input type="checkbox" id="alm" ${st.almostCounts ? 'checked' : ''}><span>Missing Polish letters (umiec → umieć) still move the word up a level. Off = it stays at the same level.</span></label>
         <label class="field"><span>Voice</span><select id="voice"><option value="">Automatic (first Polish voice)</option><option value="system" ${st.voice === 'system' ? 'selected' : ''}>System default</option>${App.speech.voices().map(v => `<option value="${esc(v.voiceURI)}" ${st.voice === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
         <div class="row wrap"><button class="btn tiny" id="vTest" type="button">Test voice</button><span class="sub">${App.speech.voices().length ? '' : 'No Polish voice found yet. Close and reopen the app.'}</span></div>
-        <label class="check"><input type="checkbox" id="asp" ${st.autoSpeak ? 'checked' : ''}><span>Read Polish answers aloud</span></label>
+        <label class="check"><input type="checkbox" id="spa" ${st.speakAnswers !== false ? 'checked' : ''}><span>Play the Polish word or sentence after each answer</span></label>
+        <label class="check"><input type="checkbox" id="asp" ${st.autoSpeak ? 'checked' : ''}><span>Also play each new word when it first appears</span></label>
         <label class="check"><input type="checkbox" id="lis" ${st.listening !== false ? 'checked' : ''}><span>Listening exercises (hear a sentence, write the missing word)</span></label>
         <label class="check"><input type="checkbox" id="spk" ${st.speaking !== false ? 'checked' : ''}><span>Speaking exercises (say a sentence aloud, then compare)</span></label>`)}
       ${sect('sync', 'Sync phone &amp; iPad', syncStatus, unwrap(App.sync.card()))}
@@ -435,6 +436,7 @@
     $('#alm').addEventListener('change', e => { st.almostCounts = e.target.checked; save(); });
     $('#voice').addEventListener('change', e => { st.voice = e.target.value; save(); App.speech.resetBroken(); App.speech.say('Dzień dobry, jak się masz?'); });
     $('#vTest').addEventListener('click', () => { App.speech.resetBroken(); App.speech.say('Dzień dobry, jak się masz?'); });
+    $('#spa').addEventListener('change', e => { st.speakAnswers = e.target.checked; save(); });
     $('#asp').addEventListener('change', e => { st.autoSpeak = e.target.checked; save(); });
     $('#lis').addEventListener('change', e => { st.listening = e.target.checked; save(); });
     $('#spk').addEventListener('change', e => { st.speaking = e.target.checked; save(); });
