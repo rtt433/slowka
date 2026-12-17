@@ -1,12 +1,18 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.8.0';
+  App.VERSION = '1.8.1';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
       let hit = false;
       (w.examples || []).forEach(e => { const n = U[e.pl]; if (n && e.src === 'pack') { [e.pl, e.en, e.hit] = n; hit = true; } });
       if (hit) { w.updated = Date.now(); changed.push(w); }
+    }
+    // się verbs that came back from Wiktionary without a conjugation table: fetch again (once)
+    for (const w of App.state.words || []) {
+      if (/ się$/.test(w.lemma) && !(w.forms && Object.keys(w.forms).length) && !w.enrich && !w.sieRetry) {
+        w.enrich = true; w.sieRetry = true; if (!changed.includes(w)) changed.push(w);
+      }
     }
     if (changed.length) { await App.store.putMany(changed); await App.reload(); }
   }
@@ -53,12 +59,23 @@
       // pack words keep their exact word (so "drobne" doesn't turn into the adjective "drobny")
       const strict = w.source === 'pack';
       const fits = x => (!w.pos || w.pos === 'Phrase' || x.pos === w.pos) && (!strict || x.lemma === w.lemma);
-      const e = r.entries.find(fits) || (strict ? null : r.entries[0]);
+      let e = r.entries.find(fits) || (strict ? null : r.entries[0]);
+      if (!e && / się$/.test(w.lemma)) { // no page at all for the "się" form: build the entry from the plain verb
+        const base = await App.wiktionary.lookup(w.lemma.replace(/ się$/, '')).catch(() => null);
+        const b = base && base.entries.find(x => x.pos === 'Verb');
+        if (b) e = { ...b, lemma: w.lemma, examples: [], meanings: w.meanings.length ? w.meanings : b.meanings };
+      }
       if (!e) {
         if (interactive) App.toast('Not found on Wiktionary');
         if (w.pending) { w.pending = false; w.source = 'manual'; }
         w.enrich = false; await App.store.put(w);
         return false;
+      }
+      // "przeziębić się": Wiktionary keeps the conjugation table under the verb without "się"
+      if (/ się$/.test(w.lemma) && !(e.forms && Object.keys(e.forms).length)) {
+        const base = await App.wiktionary.lookup(w.lemma.replace(/ się$/, '')).catch(() => null);
+        const b = base && base.entries.find(x => x.pos === 'Verb' && x.forms && Object.keys(x.forms).length);
+        if (b) { e.forms = b.forms; e.aspect = e.aspect || b.aspect; e.related = Object.keys(e.related || {}).length ? e.related : b.related; }
       }
       const own = (w.examples || []).filter(x => x.src); // pack + AI sentences stay
       Object.assign(w, {

@@ -23,10 +23,44 @@
   }
 
   const norm = s => (s || '').trim().toLowerCase();
-  function tagsFor(w, form) {
+  function tagsFor(w, form, mine) {
     const f = norm(form);
-    if (!f || !w.forms) return [];
-    return Object.keys(w.forms).filter(t => w.forms[t].some(x => x.split(/,\s*/).some(y => norm(y) === f)));
+    if (!f) return [];
+    const hits = w.forms ? Object.keys(w.forms).filter(t => w.forms[t].some(x => x.split(/,\s*/).some(y => norm(y) === f))) : [];
+    if (hits.length || (w.forms && Object.keys(w.forms).length > 5)) return hits;
+    if (!App.grammar.isVerb(w)) return [];
+    const g = guessVerb(w, f); // no table yet: recognise the ending
+    return mine && g.length && !/past|inf/.test(g[0]) ? [] : g; // your own answer may be another verb's present: don't guess that
+  }
+
+  /* Verb endings are regular enough to read the person/tense from the word itself */
+  const PAST = [['liśmy', '1|p|vr'], ['łyśmy', '1|p|nv'], ['liście', '2|p|vr'], ['łyście', '2|p|nv'], ['łem', '1|s|m'], ['łam', '1|s|f'],
+    ['łeś', '2|s|m'], ['łaś', '2|s|f'], ['li', '3|p|vr'], ['ły', '3|p|nv'], ['ła', '3|s|f'], ['ło', '3|s|n'], ['ł', '3|s|m']];
+  function guessVerb(w, f) {
+    if (/(ć|c)$/.test(f)) return ['inf'];
+    if (/(bym|byś|by|byśmy|byście)$/.test(f)) return [];
+    const p = PAST.find(([e]) => f.endsWith(e));
+    if (p) return [p[1].replace(/^(\d\|[sp])\|(.*)$/, '$1|$2|past')];
+    const t = w.aspect === 'pf' ? 'fut' : 'pres';
+    if (/my$/.test(f)) return ['1|p|' + t];
+    if (/cie$/.test(f)) return ['2|p|' + t];
+    if (/ą$/.test(f)) return ['3|p|' + t];
+    if (/ę$/.test(f) || /am$|em$/.test(f)) return ['1|s|' + t];
+    if (/sz$/.test(f)) return ['2|s|' + t];
+    if (/[aeiy]$/.test(f)) return ['3|s|' + t];
+    return [];
+  }
+
+  /* one line on what the ending means, for verbs */
+  function verbWhy(tags, w) {
+    const o = tags.length === 1 ? parse(tags[0]) : null;
+    if (!o) return '';
+    if (o.t === 'past' && o.n === 'p') return o.g === 'vr'
+      ? 'Past plural <b>-li</b> = a group with at least one man. (<b>-ły</b> is for groups with no men.)'
+      : 'Past plural <b>-ły</b> = a group with no men: women, children (dzieci), animals, things. (<b>-li</b> needs at least one man.)';
+    if (o.t === 'past') return 'Past singular: <b>-ł</b> for a man, <b>-ła</b> for a woman, <b>-ło</b> for neuter (dziecko, to); ja/ty add -em/-am, -eś/-aś.';
+    if (o.t === 'fut' && w.aspect === 'pf') return 'Perfective verb: its present-looking forms mean the future (jutro załatwię = I\'ll sort it out tomorrow).';
+    return '';
   }
 
   /* ---- what in the sentence decides the case ---- */
@@ -85,8 +119,10 @@
   function describeVerb(tags) {
     return [...new Set(tags.map(parse).filter(o => o.t).map(o => {
       if (o.t === 'inf') return 'infinitive';
-      const who = o.p && o.n ? PERSON[o.p + o.n] : '';
-      const g = o.t === 'past' || o.t === 'cond' ? (o.g ? ` (${GEN[o.g]})` : '') : '';
+      const past = o.t === 'past' || o.t === 'cond';
+      const who3 = { m: 'on', f: 'ona', n: 'ono', vr: 'oni', nv: 'one' };
+      const who = past && o.p === '3' && who3[o.g] ? who3[o.g] : (o.p && o.n ? PERSON[o.p + o.n] : '');
+      const g = past && o.g && !(o.p === '3') ? ` (${o.g === 'vr' ? 'with a man' : o.g === 'nv' ? 'no men' : GEN[o.g]})` : '';
       return `${TENSE[o.t]}${o.t === 'impr' ? '' : ' tense'}${who ? `, ${who} form` : ''}${g}`;
     }))];
   }
@@ -109,8 +145,9 @@
       lines.push(`<b lang="pl">${esc(expected)}</b> = ${esc(orList(what))}${esc(pl)}`);
     }
     if (cl) lines.push(`Why: ${cl.why}`);
+    else if (isVerb) { const vw = verbWhy(tags, w); if (vw) lines.push(`Why: ${vw}`); }
     if (given && norm(given) !== norm(expected)) {
-      const mine = tagsFor(w, given);
+      const mine = tagsFor(w, given, true);
       if (mine.length) {
         const myCases = new Set(mine.map(t => parse(t).c).filter(Boolean));
         const want = tags.map(parse);
