@@ -501,8 +501,8 @@
       const picked = [...box.querySelectorAll('.picks input:checked:not(:disabled)')].map(c => p.items[+c.value]);
       const list = (picked.length || box.querySelector('details').open ? picked : p.items).filter(it => !have.has(it[0]));
       if (!list.length) { App.toast('Nothing selected'); return; }
-      await App.store.putMany(list.map(([lemma, pos, meaning, pl, en, hit], i) => newWord({
-        lemma, pos, meanings: [meaning], examples: [{ pl, en, hit, src: 'pack' }], tags: [p.title, levelTag(p)],
+      await App.store.putMany(list.map(([lemma, pos, meaning, pl, en, hit, more], i) => newWord({
+        lemma, pos, meanings: [meaning], examples: [{ pl, en, hit, src: 'pack' }, ...(more || []).map(([pl, en, hit]) => ({ pl, en, hit, src: 'pack' }))], tags: [p.title, levelTag(p)],
         source: 'pack', enrich: true, created: Date.now() + i
       })));
       rememberTags([p.title, levelTag(p)]);

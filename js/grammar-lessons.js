@@ -213,6 +213,50 @@
         ['', 'Kiedyś', ' byłem z przyjaciółmi w Kolorado.', 'once, some time ago', 'Once I was in Colorado with friends.', 'kiedyś = once / some time ago; kiedykolwiek = ever / whenever.'],
         ['Mam jutro ', 'szkolenie', ' z pierwszej pomocy.', 'training course', 'Tomorrow I have a first-aid training course.', 'szkolenie = (professional) training; trening = sports training.']
       ]
+    },
+    {
+      id: 'g-agree', title: 'Jest potrzebna: adjectives that agree', level: 'B1',
+      intro: 'In “Umowa jest potrzebna” the adjective does the describing after być, and it must match the noun: gender and number.',
+      rules: [
+        'Singular: masculine -y/-i (potrzebny, drogi) · feminine -a (potrzebna) · neuter -e (potrzebne).',
+        'Plural, a group with at least one man: -i, often with a sound change: gotowy → gotowi, zadowolony → zadowoleni, zmęczony → zmęczeni.',
+        'Plural, everything else (women, things, animals): -e: Dokumenty są gotowe. Kobiety są zmęczone.',
+        'ja / ty / pan / pani: match the real person: Jestem gotowy (man) / gotowa (woman). Jest pani pewna?',
+        'Word order is free: Umowa jest potrzebna = Potrzebna jest umowa. The ending still follows the noun.',
+        'Who needs it goes in the dative: Potrzebna mi jest pomoc. Co ci jest potrzebne?',
+        'Past: była potrzebna · był gotowy · było zamknięte · byli zmęczeni (men) · były zamknięte (others).',
+        'Watch the noun: kolega, mężczyzna = masculine; muzeum = neuter; drzwi, okulary, pieniądze = always plural; -ość nouns = feminine.',
+        'Some take a case: zadowolony z + gen. · podobny do + gen. · pełny + gen. · świadomy + gen. · zainteresowany + ins. · odpowiedzialny / wdzięczny za + acc.'
+      ],
+      items: [
+        ['Do wynajmu mieszkania ', 'potrzebna', ' jest umowa.', 'potrzebny · umowa', 'A contract is needed to rent a flat.', 'umowa is feminine singular → -a.'],
+        ['Czy ten formularz jest ', 'potrzebny', '?', 'potrzebny · formularz', 'Is this form needed?', 'formularz is masculine → -y.'],
+        ['Do paszportu ', 'potrzebne', ' są dwa zdjęcia.', 'potrzebny · zdjęcia', 'Two photos are needed for a passport.', 'zdjęcia = plural, not men → -e.'],
+        ['W firmie ', 'potrzebni', ' są nowi informatycy.', 'potrzebny · informatycy', 'The company needs new IT specialists.', 'A group of men → potrzebny becomes potrzebni.'],
+        ['Czy to zaświadczenie jest ', 'konieczne', '?', 'konieczny · zaświadczenie', 'Is this certificate necessary?', 'Nouns ending in -nie / -cie are neuter → -e.'],
+        ['Kochanie, jesteś ', 'gotowa', '?', 'gotowy · to a woman', 'Darling, are you ready?', 'With ja / ty the adjective matches the person: a woman → -a.'],
+        ['Żołnierze są ', 'gotowi', ' do akcji.', 'gotowy · żołnierze', 'The soldiers are ready for action.', 'Men in the plural: gotowy → gotowi.'],
+        ['Przepraszam, czy to miejsce jest ', 'wolne', '?', 'wolny · miejsce', 'Excuse me, is this seat free?', 'miejsce is neuter → -e.'],
+        ['Apteka jest już ', 'zamknięta', '.', 'zamknięty · apteka', 'The pharmacy is already closed.', 'apteka is feminine → -a.'],
+        ['Drzwi są ', 'otwarte', '.', 'otwarty · drzwi', 'The door is open.', 'drzwi is always plural (and not men) → -e, with są.'],
+        ['Moja wiza jest ', 'ważna', ' do marca.', 'ważny · wiza', 'My visa is valid until March.', 'wiza is feminine → -a.'],
+        ['Klienci byli bardzo ', 'zadowoleni', ' z obsługi.', 'zadowolony · klienci', 'The customers were very pleased with the service.', 'Men / mixed plural: zadowolony → zadowoleni. zadowolony z + genitive.'],
+        ['Mój kolega jest dziś ', 'chory', '.', 'chory · kolega', 'My colleague is ill today.', 'kolega ends in -a but is a man → masculine form.'],
+        ['Winda znowu jest ', 'zepsuta', '.', 'zepsuty · winda', 'The lift is broken again.', 'winda is feminine → -a.'],
+        ['Muzeum jest w poniedziałki ', 'zamknięte', '.', 'zamknięty · muzeum', 'The museum is closed on Mondays.', 'muzeum is neuter → -e.'],
+        ['Moje okulary są ', 'zepsute', '.', 'zepsuty · okulary', 'My glasses are broken.', 'okulary is always plural → -e.'],
+        ['Jesteśmy ci bardzo ', 'wdzięczni', ' za pomoc.', 'wdzięczny · my (mixed group)', "We're very grateful to you for your help.", 'my with at least one man → -i. wdzięczny komuś (dat.) za coś (acc.).'],
+        ['Kto jest ', 'odpowiedzialny', ' za ten projekt?', 'odpowiedzialny · kto', 'Who is responsible for this project?', 'kto takes the masculine form. odpowiedzialny za + accusative.'],
+        ['Wczoraj pociąg był ', 'spóźniony', ' o godzinę.', 'spóźniony · pociąg', 'Yesterday the train was an hour late.', 'pociąg is masculine → był … -y.'],
+        ['', 'Wymagana', ' jest znajomość języka polskiego.', 'wymagany · znajomość', 'Knowledge of Polish is required.', 'Nouns in -ość are feminine → -a, even when the adjective comes first.'],
+        ['Sala była ', 'pełna', ' ludzi.', 'pełny · sala', 'The hall was full of people.', 'sala is feminine → -a. pełny + genitive (ludzi).'],
+        ['Czy jest pan ', 'zainteresowany', ' naszą ofertą?', 'zainteresowany · pan', 'Are you interested in our offer, sir?', 'pan → masculine. zainteresowany + instrumental (naszą ofertą).'],
+        ['Córka jest bardzo ', 'podobna', ' do taty.', 'podobny · córka', 'The daughter looks a lot like her dad.', 'córka → -a. podobny do + genitive.'],
+        ['Nie jestem ', 'pewny|pewien|pewna', ', czy zdążę.', 'pewny · ja', "I'm not sure if I'll make it.", 'ja → your own gender: pewny or pewien (man), pewna (woman).'],
+        ['Potrzebna ', 'mi', ' jest twoja pomoc.', 'ja → who needs it?', 'I need your help.', 'The person who needs something goes in the dative: mi, ci, mu, jej, nam.'],
+        ['Wszystkie sklepy były ', 'zamknięte', '.', 'zamknięty · sklepy · past', 'All the shops were closed.', 'sklepy = things, plural → były … -e.'],
+        ['Goście byli ', 'zmęczeni', ' po podróży.', 'zmęczony · goście', 'The guests were tired after the journey.', 'Mixed group of people → byli … zmęczeni (ony → eni).']
+      ]
     }
   ];
 
