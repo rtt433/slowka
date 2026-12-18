@@ -179,7 +179,7 @@
         ['nom|p', 'Gdzie są ', '?', 'plural', `Where are the ${gs}?`],
         ['gen|p', 'Nie ma tu żadnych ', '.', 'genitive plural (after nie ma)', `There are no ${gs} here.`]
       ];
-      frames.forEach(([tag, b, a, lab, en]) => { const ans = f(w, tag); if (ans.length && ans[0] !== L) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}`, en, exact: true }); });
+      frames.forEach(([tag, b, a, lab, en]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}`, en, exact: true }); });
     } else if (isAdj(w)) {
       [['nom|f|s', 'To jest', 'ulica.', 'feminine'], ['nom|n|s', 'To jest', 'okno.', 'neuter'], ['vr|nom|p', 'To są', 'ludzie.', 'plural, men'],
        ['nv|nom|p', 'To są', 'książki.', 'plural'], ['gen|f|s', 'Nie ma', 'kawy.', 'genitive fem.']]

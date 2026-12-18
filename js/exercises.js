@@ -42,7 +42,6 @@
     for (const c of clozes(w)) {
       const tags = G.tagsOf(w, c.answers[0]);
       if (!tags.length || tags.every(t => basic.includes(t))) continue;
-      if (c.answers[0].toLowerCase() === w.lemma.toLowerCase()) continue; // same as the dictionary form: nothing to practise
       const labels = [...new Set(tags.filter(t => !basic.includes(t)).map(G.tagLabel).filter(Boolean))];
       if (!labels.length) continue;
       out.push({

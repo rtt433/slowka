@@ -200,10 +200,14 @@
       const r = gaveUp ? { result: 'wrong', expected: ex.answers[0] } : App.check.check(val, ex.answers);
       let outcome = r.result === 'exact' ? 'right' : r.result;
       if (outcome === 'right' && S.current.hinted) outcome = 'almost';
-      const detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
+      let detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
         (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
         (r.result === 'wrong' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
+      if (ex.type === 'drill' && ex.kind !== 'aspect' && App.check.normalize(r.expected) === App.check.normalize(w.lemma)) {
+        const lab = ex.tag ? App.grammar.tagLabel(ex.tag) : (String(ex.hint || '').split('·')[1] || '').replace(/\(.*$/, '').trim();
+        detail += `<span class="why">Here the ${esc(lab || 'form')} looks the same as the dictionary form <b lang="pl">${esc(w.lemma)}</b>.</span>`;
+      }
       const done = ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' || (ex.type === 'drill' && ex.exact) ? ex.before + r.expected + ex.after
         : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';
       feedback(outcome, r.expected, explain + detail, done, ex.en);
