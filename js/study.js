@@ -85,6 +85,15 @@
     return e && e.pl ? `<p class="example" lang="pl">${esc(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small class="en">${esc(e.en)}</small>` : ''}</p>` : '';
   };
 
+  /* the word in brackets tells you WHICH word to use, so you can put it in the right form.
+     If the gap needs exactly the dictionary form (e.g. the phrase "nad morzem"), that would give the
+     answer away: show the English meaning instead (only if the sentence has no translation). */
+  function clozeHint(ex, w) {
+    const same = ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
+    if (!same) return `<p class="sub center">(${esc(w.lemma)})</p>`;
+    return ex.en ? '' : `<p class="sub center">(${esc(X.gloss(w))})</p>`;
+  }
+
   function render() {
     const { ex, w } = S.current;
     if (ex.type === 'flash') return renderFlash(ex, w);
@@ -149,7 +158,7 @@
       <p class="sub center">${esc([w.pos, G.genderShort(w.gender)].filter(Boolean).join(' · '))}</p>`;
     else if (ex.type === 'cloze') top = `<p class="kicker center">Fill in the missing word</p>
       <p class="sentence" lang="pl">${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}</p>
-      ${ex.en ? `<p class="sub center">${esc(ex.en)}</p>` : ''}<p class="sub center">(${esc(w.lemma)})</p>`;
+      ${ex.en ? `<p class="sub center">${esc(ex.en)}</p>` : ''}${clozeHint(ex, w)}`;
     else if (ex.type === 'listen') top = `<p class="kicker center">Listen and write the missing word</p>
       <div class="center"><button class="btn big play" id="play" type="button">${playIcon} Play sentence</button></div>
       <p class="sentence masked" id="masked" lang="pl"><span class="m">${esc(ex.before)}</span><span class="blank">____</span><span class="m">${esc(ex.after)}</span></p>
