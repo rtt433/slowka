@@ -168,17 +168,52 @@
       const imp = f(w, '2|s|impr');
       if (imp.length) out.push({ tag: '2|s|impr', before: '(ty)', after: '!', answers: imp, hint: `${L} · command` });
     } else if (isNoun(w)) {
+      // whole sentences that work for almost any noun; the English shows what the sentence means
+      const g = shortGloss(w), gs = plural(g);
       const frames = [
-        ['gen|s', 'Nie ma', '', 'genitive'], ['ins|s', 'z', '', 'instrumental'], ['loc|s', 'o', '', 'locative'],
-        ['acc|s', 'Widzę', '', 'accusative'], ['nom|p', 'te / ci', '', 'plural'], ['gen|p', 'Dużo', '', 'genitive plural']
+        ['gen|s', 'Nie mam ', '.', 'genitive (after nie mam)', `I don't have the ${g}.`],
+        ['acc|s', 'Mam już ', '.', 'accusative (after mam)', `I already have the ${g}.`],
+        ['ins|s', 'Mam problem z ', '.', 'instrumental (after z = with)', `I have a problem with the ${g}.`],
+        ['loc|s', 'Rozmawialiśmy wczoraj o ', '.', 'locative (after o = about)', `We talked about the ${g} yesterday.`],
+        ['dat|s', 'Przyglądam się ', ' z bliska.', 'dative (after przyglądać się)', `I'm taking a close look at the ${g}.`],
+        ['nom|p', 'Gdzie są ', '?', 'plural', `Where are the ${gs}?`],
+        ['gen|p', 'Nie ma tu żadnych ', '.', 'genitive plural (after nie ma)', `There are no ${gs} here.`]
       ];
-      frames.forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length && ans[0] !== L) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
+      frames.forEach(([tag, b, a, lab, en]) => { const ans = f(w, tag); if (ans.length && ans[0] !== L) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}`, en, exact: true }); });
     } else if (isAdj(w)) {
       [['nom|f|s', 'To jest', 'ulica.', 'feminine'], ['nom|n|s', 'To jest', 'okno.', 'neuter'], ['vr|nom|p', 'To są', 'ludzie.', 'plural, men'],
        ['nv|nom|p', 'To są', 'książki.', 'plural'], ['gen|f|s', 'Nie ma', 'kawy.', 'genitive fem.']]
         .forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
     }
     return out;
+  }
+
+  /* "shop, store (…)" → "shop"; used in the English of drill sentences */
+  function shortGloss(w) {
+    return String((w.meanings && w.meanings[0]) || w.lemma).replace(/\s*[\[(].*$/, '').split(/[;,]/)[0].replace(/^(a|an|the)\s+/i, '').trim() || w.lemma;
+  }
+  function plural(g) {
+    const parts = g.split(' '), last = parts.pop();
+    const p = /[^aeiou]y$/i.test(last) ? last.slice(0, -1) + 'ies' : /(s|sh|ch|x|z)$/i.test(last) ? last + 'es' : last + 's';
+    return [...parts, p].join(' ');
+  }
+
+  /* readable name for form tags: "loc|s" → "locative singular", "3|p|pres" → "present, oni" */
+  const CASE_EN = { nom: 'nominative', gen: 'genitive', dat: 'dative', acc: 'accusative', ins: 'instrumental', loc: 'locative', voc: 'vocative' };
+  const TENSE_EN = { pres: 'present', fut: 'future', past: 'past', impr: 'command', cond: 'conditional' };
+  const WHO = { '1|s': 'ja', '2|s': 'ty', '3|s': 'on/ona', '1|p': 'my', '2|p': 'wy', '3|p': 'oni/one' };
+  function tagLabel(tag) {
+    const p = tag.split('|');
+    const c = p.find(x => CASE_EN[x]);
+    if (c) return CASE_EN[c] + (p.includes('p') ? ' plural' : p.includes('s') ? ' singular' : '');
+    const t = p.find(x => TENSE_EN[x]);
+    if (t) { const who = WHO[p[0] + '|' + p[1]]; return TENSE_EN[t] + (who ? ', ' + who : ''); }
+    return '';
+  }
+  /* which form tags a written form belongs to */
+  function tagsOf(w, form) {
+    const x = String(form).toLowerCase();
+    return Object.keys(w.forms || {}).filter(t => (w.forms[t] || []).some(v => v.toLowerCase() === x));
   }
 
   /* every form of the word, for spotting it inside a sentence */
@@ -188,5 +223,5 @@
     return [...s].filter(x => x && !/\s/.test(x));
   }
 
-  App.grammar = { keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
+  App.grammar = { tagLabel, tagsOf, shortGloss, keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
 })(self.App = self.App || {});

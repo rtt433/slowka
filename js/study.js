@@ -164,7 +164,8 @@
     else if (ex.kind === 'aspect') top = `<p class="kicker center">Give the aspect partner</p>
       <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span></p><p class="sub center">${esc(ex.hint)} · ${esc(X.gloss(w))}</p>`;
     else top = `<p class="kicker center">Put it in the right form</p>
-      <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}</p><p class="sub center">${esc(ex.hint)}</p>`;
+      <p class="sentence" lang="pl">${ex.exact ? `${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}` : `${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}`}</p>
+      <p class="sub center">(${esc(ex.hint)})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
     frame(`${top}
       <form id="ansF" class="answer" autocomplete="off">
         <input id="ans" lang="pl" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
@@ -203,7 +204,9 @@
         (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
         (r.result === 'wrong' && ex.kind !== 'aspect' && ex.type !== 'type' ? App.explain.html(ex, w, gaveUp ? '' : val, r.expected) : '');
-      feedback(outcome, r.expected, explain + detail, ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' ? ex.before + r.expected + ex.after : '', ex.en);
+      const done = ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' || (ex.type === 'drill' && ex.exact) ? ex.before + r.expected + ex.after
+        : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';
+      feedback(outcome, r.expected, explain + detail, done, ex.en);
     }
   }
 
@@ -240,7 +243,7 @@
       ${detail ? `<p>${detail}</p>` : ''}
       ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}${en ? `<small class="en">${esc(en)}</small>` : ''}</p>` : ''}
       ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
-      ${!fullSentence && w.kind !== 'grammar' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
+      ${!fullSentence && w.kind !== 'grammar' && S.current.ex.type !== 'drill' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
       <button class="btn primary big" id="cont">Continue</button>`;
     $('#study .sbody').append(panel);
     panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); App.speech.say(b.dataset.say); }));

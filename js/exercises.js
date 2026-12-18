@@ -34,6 +34,25 @@
     return out;
   }
 
+  /* form drills built from whole sentences: the word's form in the sentence becomes the gap */
+  function formDrills(w) {
+    if (!G.hasForms(w)) return [];
+    const basic = G.isVerb(w) ? ['inf'] : G.isNoun(w) ? ['nom|s'] : ['nom|m|s'];
+    const out = [];
+    for (const c of clozes(w)) {
+      const tags = G.tagsOf(w, c.answers[0]);
+      if (!tags.length || tags.every(t => basic.includes(t))) continue;
+      if (c.answers[0].toLowerCase() === w.lemma.toLowerCase()) continue; // same as the dictionary form: nothing to practise
+      const labels = [...new Set(tags.filter(t => !basic.includes(t)).map(G.tagLabel).filter(Boolean))];
+      if (!labels.length) continue;
+      out.push({
+        tag: tags.length === 1 ? tags[0] : undefined, before: c.before, after: c.after, answers: c.answers,
+        hint: `${w.lemma} · ${labels.slice(0, 2).join(' or ')}`, en: c.en, exact: true
+      });
+    }
+    return out;
+  }
+
   function mcOptions(w, pool, dir) {
     pool = pool.filter(x => !x.kind); // grammar cards are never options
     const samePos = pool.filter(x => x.id !== w.id && x.pos === w.pos);
@@ -72,8 +91,12 @@
         return { type: 'cloze', word: w, ...(mine.length && Math.random() < 0.5 ? mine[0] : pick(c)) };
       }
       case 'drill': {
-        const d = G.drills(w);
-        return d.length ? { type: 'drill', word: w, ...pick(d) } : null;
+        // prefer real sentences (your own, the pack's, Wiktionary's, AI) where the word is NOT in its basic form
+        const real = formDrills(w);
+        const covered = new Set(real.map(d => d.tag).filter(Boolean));
+        const frames = G.drills(w).filter(d => !covered.has(d.tag));
+        const d = real.length && (Math.random() < 0.75 || !frames.length) ? pick(real) : frames.length ? pick(frames) : null;
+        return d ? { type: 'drill', word: w, ...d } : null;
       }
       case 'listen': { // hear a sentence, type the missing word (listening + spelling)
         if (!App.speech?.available() || App.state?.settings?.listening === false) return null;
@@ -113,5 +136,5 @@
     return make('type', w, pool);
   }
 
-  App.exercises = { forWord, make, gloss, clozes };
+  App.exercises = { formDrills, forWord, make, gloss, clozes };
 })(self.App = self.App || {});
