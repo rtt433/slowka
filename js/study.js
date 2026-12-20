@@ -77,6 +77,7 @@
   const backHtml = w => `
     <div class="head center"><h2 lang="pl">${esc(w.lemma)}</h2>${App.views.speakBtn(w.lemma)}</div>
     <p class="meta center">${App.views.meta(w)}</p>
+    ${aspectLine(w).replace('class="sub aspectline"', 'class="sub aspectline center"')}
     <ol class="defs">${w.meanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
     ${keyFormsHtml(w)}
     ${exampleHtml(w)}`;
@@ -88,10 +89,31 @@
   /* the word in brackets tells you WHICH word to use, so you can put it in the right form.
      If the gap needs exactly the dictionary form (e.g. the phrase "nad morzem"), that would give the
      answer away: show the English meaning instead (only if the sentence has no translation). */
+  /* verbs: which aspect, e.g. "imperfective" (empty when unknown) */
+  const ASPECT = { impf: 'imperfective', pf: 'perfective', both: 'both aspects' };
+  const aspectOf = w => G.isVerb(w) && ASPECT[w.aspect] ? ASPECT[w.aspect] : '';
+
+  /* after the answer: "boleć is imperfective · perfective: zaboleć" */
+  function aspectLine(w) {
+    const a = aspectOf(w);
+    if (!a) return '';
+    const p = G.partners(w);
+    const other = w.aspect === 'impf' ? 'perfective' : w.aspect === 'pf' ? 'imperfective' : '';
+    const partner = p.words.length
+      ? ` · ${other} partner: ${p.words.map(x => `<b lang="pl">${esc(x)}</b> ${App.views.speakBtn(x)}`).join(' / ')}`
+      : other ? ` · no ${other} partner` : '';
+    return `<p class="sub aspectline"><b lang="pl">${esc(w.lemma)}</b> is ${a}${partner}</p>`;
+  }
+
+  /* the word in brackets tells you WHICH word to put in the right form. By default it stays hidden
+     (like Clozemaster): you get the English sentence, and Hint reveals the word first. Setting: More → Study settings. */
+  const showWordUpfront = () => App.state.settings.clozeWord === 'show';
   function clozeHint(ex, w) {
     const same = ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
-    if (!same) return `<p class="sub center">(${esc(w.lemma)})</p>`;
-    return ex.en ? '' : `<p class="sub center">(${esc(X.gloss(w))})</p>`;
+    const a = aspectOf(w);
+    if (showWordUpfront() && !same) return `<p class="sub center" id="baseWord">(${esc(w.lemma)}${a ? ' · ' + a : ''})</p>`;
+    const info = [ex.en ? '' : X.gloss(w), a ? 'verb · ' + a : ''].filter(Boolean).join(' · ');
+    return `<p class="sub center" id="baseWord">${info ? '(' + esc(info) + ')' : ''}</p>`;
   }
 
   function render() {
@@ -155,13 +177,14 @@
   function renderTyped(ex, w) {
     let top = '';
     if (ex.type === 'type') top = `<p class="kicker center">Write it in Polish</p><h2 class="center prompt">${esc(ex.prompt)}</h2>
-      <p class="sub center">${esc([w.pos, G.genderShort(w.gender)].filter(Boolean).join(' · '))}</p>`;
+      <p class="sub center">${esc([w.pos, G.genderShort(w.gender), aspectOf(w)].filter(Boolean).join(' · '))}</p>`;
     else if (ex.type === 'cloze') top = `<p class="kicker center">Fill in the missing word</p>
       <p class="sentence" lang="pl">${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}</p>
       ${ex.en ? `<p class="sub center">${esc(ex.en)}</p>` : ''}${clozeHint(ex, w)}`;
     else if (ex.type === 'listen') top = `<p class="kicker center">Listen and write the missing word</p>
       <div class="center"><button class="btn big play" id="play" type="button">${playIcon} Play sentence</button></div>
       <p class="sentence masked" id="masked" lang="pl"><span class="m">${esc(ex.before)}</span><span class="blank">____</span><span class="m">${esc(ex.after)}</span></p>
+      ${aspectOf(w) ? `<p class="sub center">(verb · ${aspectOf(w)})</p>` : ''}
       ${ex.en ? `<p class="sub center" id="listenEn" hidden><i>${esc(ex.en)}</i></p>` : ''}
       <div class="row center"><button class="btn tiny" id="showText" type="button">Show the text</button><button class="btn tiny" id="slow" type="button">Slower</button></div>`;
     else if (ex.type === 'gram') {
@@ -174,7 +197,7 @@
       <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span></p><p class="sub center">${esc(ex.hint)} · ${esc(X.gloss(w))}</p>`;
     else top = `<p class="kicker center">Put it in the right form</p>
       <p class="sentence" lang="pl">${ex.exact ? `${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}` : `${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}`}</p>
-      <p class="sub center">(${esc(ex.hint)})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
+      <p class="sub center">(${esc(ex.hint)}${aspectOf(w) ? ' · ' + aspectOf(w) : ''})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
     frame(`${top}
       <form id="ansF" class="answer" autocomplete="off">
         <input id="ans" lang="pl" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
@@ -185,7 +208,15 @@
     const input = $('#ans');
     setTimeout(() => input.focus(), 60);
     let hints = 0;
+    const wordHidden = ex.type === 'cloze' && !showWordUpfront() && !ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
     $('#hint').addEventListener('click', () => {
+      if (wordHidden && !S.current.wordShown) { // step 1: which word? (no penalty)
+        S.current.wordShown = true;
+        const a = aspectOf(w);
+        $('#baseWord').textContent = `(${w.lemma}${a ? ' · ' + a : ''})`;
+        $('#hint').textContent = 'More hint';
+        input.focus(); return;
+      }
       const a = ex.answers[0]; hints++;
       input.value = a.slice(0, Math.min(a.length - 1, hints)); input.focus();
       S.current.hinted = true;
@@ -256,6 +287,7 @@
       ${detail ? `<p>${detail}</p>` : ''}
       ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}${en ? `<small class="en">${esc(en)}</small>` : ''}</p>` : ''}
       ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
+      ${w.kind === 'grammar' ? '' : aspectLine(w)}
       ${!fullSentence && w.kind !== 'grammar' && S.current.ex.type !== 'drill' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
       <button class="btn primary big" id="cont">Continue</button>`;
     $('#study .sbody').append(panel);
