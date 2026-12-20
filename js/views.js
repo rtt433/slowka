@@ -10,11 +10,22 @@
   const speakBtn = text => `<button class="icon speak" data-say="${esc(text)}" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>`;
   const letters = target => `<div class="letters" data-target="${target}">${PL_LETTERS.map(l => `<button type="button" class="key" data-letter="${l}">${l}</button>`).join('')}</div>`;
   const pill = w => `<span class="pill lv${w.srs.level}" title="Mastery">${w.srs.introduced ? S.mastery(w.srs) + '%' : 'new'}</span>`;
-  const meta = w => [w.pos, G.genderName(w.gender), w.aspect ? G.aspectName(w.aspect) : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = w => [w.pos, G.genderName(w.gender), G.aspectCode(w) ? G.aspectName(G.aspectCode(w)) : ''].filter(Boolean).map(esc).join(' · ');
 
   /* ---------- TODAY ---------- */
   const DAYNAME = () => new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
   const checkIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+
+  /* weak spots: the kinds of exercise you get wrong most (cases, tenses, aspect, grammar lessons) */
+  function weakHtml() {
+    const top = App.weak ? App.weak.top(3) : [];
+    if (!top.length) return '';
+    return `<section class="card weak">
+        <div><b>Weak spots</b>
+        <p class="sub">What you've been getting wrong lately. Practise the ones you missed plus a few fresh ones of the same kind. Doesn't change your schedule.</p></div>
+        <ul class="weaklist">${top.map(t => `<li><span><b>${esc(t.label)}</b><small>${esc(t.sub || '')} · ${t.count} to fix</small></span><button class="btn tiny" data-weak="${esc(t.key)}">Practise</button></li>`).join('')}</ul>
+      </section>`;
+  }
 
   function today() {
     const all = App.state.words, words = all.filter(w => !w.kind), st = App.state.settings;
@@ -72,6 +83,7 @@
         <p class="sub">${repeat.length} new word${repeat.length === 1 ? '' : 's'} from ${repeat.every(w => w.srs.introducedOn === day0) ? 'today' : 'your last session'}. Going through them again a few hours later makes them stick. It doesn't change your review schedule.${readyAt ? ` Best from ${readyAt}.` : ''}</p></div>
         <button class="btn ${readyAt ? '' : 'primary'} big" id="repeat">${readyAt ? 'Do it now anyway' : 'Start second round'}</button>
       </section>` : ''}
+      ${weakHtml()}
       <section class="stats">
         <a href="#words"><strong>${words.length}</strong><span>words</span></a>
         <a href="#words"><strong>${learning}</strong><span>learning</span></a>
@@ -95,6 +107,7 @@
         </div>
       </details>` : ''}`;
     $('#start')?.addEventListener('click', () => App.study.start([...due, ...fresh], { graded: true }));
+    view().querySelectorAll('[data-weak]').forEach(b => b.addEventListener('click', () => App.weak.practise(b.dataset.weak)));
     $('#repeat')?.addEventListener('click', () => App.study.start(App.util.shuffle(repeatReady.length ? repeatReady : repeat), { graded: false, repeat: true }));
     $('#extra')?.addEventListener('click', () => {
       const soon = studyable.filter(w => w.srs.introduced).sort((a, b) => a.srs.due - b.srs.due).slice(0, 10);
@@ -320,9 +333,9 @@
         <details class="more" ${App.state.settings.openMore ? 'open' : ''}>
           <summary><span><b>More info</b><small>${G.isVerb(w) ? 'aspect partner, conjugation, examples' : G.isNoun(w) ? 'gender, cases, examples' : G.isAdj(w) ? 'forms, examples' : 'examples, source'}</small></span></summary>
           ${G.isVerb(w) ? `<div class="aspect"><h4>Aspect</h4>
-            <p><b>${esc(w.lemma)}</b> is ${esc(G.aspectName(w.aspect) || 'not marked')}.</p>
+            <p><b>${esc(w.lemma)}</b> is ${esc(G.aspectName(G.aspectCode(w)) || 'not marked')}.</p>
             ${p.words.length ? `<p>${p.label} partner: ${p.words.map(x => `<b lang="pl">${esc(x)}</b> <button class="btn tiny" data-addword="${esc(x)}">${App.state.words.some(y => y.lemma === x) ? 'in your words' : '+ add'}</button>`).join(' ')}</p>
-            <p class="sub">${w.aspect === 'impf' ? 'Imperfective = ongoing, repeated or general actions (no real future form: <i>będę ' + esc(w.lemma) + '</i>).' : 'Perfective = one completed action or result; its "present" forms mean the future.'}</p>` : (w.aspect === 'impf' ? '<p class="sub">No perfective partner is listed on Wiktionary.</p>' : '')}</div>` : ''}
+            <p class="sub">${G.aspectCode(w) === 'impf' ? 'Imperfective = ongoing, repeated or general actions (no real future form: <i>będę ' + esc(w.lemma) + '</i>).' : 'Perfective = one completed action or result; its "present" forms mean the future.'}</p>` : (G.aspectCode(w) === 'impf' ? '<p class="sub">No perfective partner is listed on Wiktionary.</p>' : '')}</div>` : ''}
           ${kf.length ? `<h4>Key forms</h4><dl class="forms">${kf.map(([k, v]) => `<dt>${esc(k)}</dt><dd lang="pl">${esc(v)}</dd>`).join('')}</dl>` : ''}
           ${tbl.map(t => `<h4>${esc(t.title)}</h4><div class="scroll"><table class="tbl">
             ${t.head.some(Boolean) ? `<thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
@@ -504,7 +517,7 @@
       const list = (picked.length || box.querySelector('details').open ? picked : p.items).filter(it => !have.has(it[0]));
       if (!list.length) { App.toast('Nothing selected'); return; }
       await App.store.putMany(list.map(([lemma, pos, meaning, pl, en, hit, more], i) => newWord({
-        lemma, pos, meanings: [meaning], examples: [{ pl, en, hit, src: 'pack' }, ...(more || []).map(([pl, en, hit]) => ({ pl, en, hit, src: 'pack' }))], tags: [p.title, levelTag(p)],
+        lemma, pos, meanings: [meaning], examples: [{ pl, en, hit, src: 'pack' }, ...(more || []).map(([pl, en, hit]) => ({ pl, en, hit, src: 'pack' })), ...((App.extraSentences || {})[lemma] || []).map(([pl, en, hit]) => ({ pl, en, hit, src: 'pack' }))], tags: [p.title, levelTag(p)],
         source: 'pack', enrich: true, created: Date.now() + i
       })));
       rememberTags([p.title, levelTag(p)]);

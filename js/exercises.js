@@ -107,6 +107,13 @@
         const c = clozes(w).filter(x => x.en);
         return c.length ? { type: 'speak', word: w, ...pick(c) } : null;
       }
+      case 'choose': { // aspect in context: "Codziennie ___ zakupy." (robić / zrobić)
+        const AP = App.aspectPairs;
+        if (!AP || !AP.index[w.lemma]) return null;
+        const pair = AP.list.find(p => p[0] === w.lemma || p[1] === w.lemma);
+        const g = AP.gap(pair, pick(pair[3]));
+        return g ? { type: 'gram', word: w, lesson: 'g-aspect-ctx', choose: true, ...g } : null;
+      }
       case 'aspect': { // robić → zrobić
         const p = G.partners(w);
         if (!p.words.length) return null;
@@ -121,9 +128,9 @@
   const PLAN = [
     ['mc-pl-en', 'mc-en-pl', 'flash-pl'],                               // 0: new / just missed
     ['mc-pl-en', 'mc-en-pl', 'cloze', 'flash-en', 'listen'],             // 1
-    ['type', 'cloze', 'mc-en-pl', 'drill', 'listen', 'aspect'],          // 2
-    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect'],             // 3
-    ['cloze', 'drill', 'type', 'speak', 'listen'],                       // 4
+    ['type', 'cloze', 'mc-en-pl', 'drill', 'listen', 'aspect', 'choose'],  // 2
+    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect', 'choose'],     // 3
+    ['cloze', 'drill', 'type', 'speak', 'listen', 'choose'],               // 4
     ['cloze', 'drill', 'type', 'speak']                                  // 5 mastered
   ];
 

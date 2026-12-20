@@ -10,7 +10,8 @@
   function start(words, opts = {}) {
     words = words.filter(w => !w.pending && w.meanings.length);
     if (!words.length) { App.toast('No words to practise here yet'); return; }
-    S = { byId: new Map(words.map(w => [w.id, w])), queue: words.map(w => ({ id: w.id })), opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), repeated: new Set(), total: words.length, current: null };
+    const queue = opts.items ? opts.items.filter(i => words.some(w => w.id === i.id)) : words.map(w => ({ id: w.id })); // items: ready-made exercises (weak spots)
+    S = { byId: new Map(words.map(w => [w.id, w])), queue, opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), repeated: new Set(), total: queue.length, current: null };
     $('#study').hidden = false;
     document.body.classList.add('studying');
     next();
@@ -33,8 +34,9 @@
     const w = word(item.id);
     if (!w) return next();
     let ex;
-    if (S.opts.type) {
-      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
+    if (item.ex) ex = { ...item.ex, word: w };
+    else if (S.opts.type) {
+      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect', 'choose'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
       for (const t of App.util.shuffle(map)) { ex = X.make(t, w, pool()); if (ex) break; }
       if (!ex) ex = X.make('flash-pl', w, pool()); // word has no sentence/forms: fall back to a flashcard
     } else if (!S.opts.graded) {
@@ -91,14 +93,14 @@
      answer away: show the English meaning instead (only if the sentence has no translation). */
   /* verbs: which aspect, e.g. "imperfective" (empty when unknown) */
   const ASPECT = { impf: 'imperfective', pf: 'perfective', both: 'both aspects' };
-  const aspectOf = w => G.isVerb(w) && ASPECT[w.aspect] ? ASPECT[w.aspect] : '';
+  const aspectOf = w => G.isVerb(w) ? (ASPECT[G.aspectCode(w)] || '') : '';
 
   /* after the answer: "boleć is imperfective · perfective: zaboleć" */
   function aspectLine(w) {
     const a = aspectOf(w);
     if (!a) return '';
     const p = G.partners(w);
-    const other = w.aspect === 'impf' ? 'perfective' : w.aspect === 'pf' ? 'imperfective' : '';
+    const code = G.aspectCode(w), other = code === 'impf' ? 'perfective' : code === 'pf' ? 'imperfective' : '';
     const partner = p.words.length
       ? ` · ${other} partner: ${p.words.map(x => `<b lang="pl">${esc(x)}</b> ${App.views.speakBtn(x)}`).join(' / ')}`
       : other ? ` · no ${other} partner` : '';
@@ -240,6 +242,7 @@
       const r = gaveUp ? { result: 'wrong', expected: ex.answers[0] } : App.check.check(val, ex.answers);
       let outcome = r.result === 'exact' ? 'right' : r.result;
       if (outcome === 'right' && S.current.hinted) outcome = 'almost';
+      if (App.weak) App.weak.note(ex, w, r.result !== 'wrong' && !S.current.hinted && !gaveUp ? 'right' : outcome === 'wrong' ? 'wrong' : '', r.expected);
       let detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
         (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
@@ -322,7 +325,7 @@
       latest.srs.repeatDone = true; w.srs.repeatDone = true;
       await App.store.put(latest);
     }
-    if (outcome === 'wrong') S.queue.splice(Math.min(S.queue.length, 3), 0, { id: w.id, noIntro: true });
+    if (outcome === 'wrong') S.queue.splice(Math.min(S.queue.length, 3), 0, S.current.item.ex ? { id: w.id, ex: S.current.item.ex } : { id: w.id, noIntro: true });
     next();
   }
 

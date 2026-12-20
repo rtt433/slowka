@@ -1,11 +1,17 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '1.9.0';
+  App.VERSION = '2.0.0';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
       let hit = false;
       (w.examples || []).forEach(e => { const n = U[e.pl]; if (n && e.src === 'pack') { [e.pl, e.en, e.hit] = n; hit = true; } });
+      // Dec 2026: extra example sentences in other forms for pack words
+      const more = (App.extraSentences || {})[w.lemma];
+      if (more && (w.examples || []).some(e => e.src === 'pack')) {
+        const have = new Set(w.examples.map(e => e.pl));
+        more.forEach(([pl, en, h]) => { if (!have.has(pl)) { w.examples.push({ pl, en, hit: h, src: 'pack' }); hit = true; } });
+      }
       if (hit) { w.updated = Date.now(); changed.push(w); }
     }
     // się verbs that came back from Wiktionary without a conjugation table: fetch again (once)

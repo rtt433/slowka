@@ -41,10 +41,19 @@
   const genderShort = g => ({ m: 'rodz. męski', f: 'rodz. żeński', n: 'rodz. nijaki' }[(g || '').split(' ')[0]] || '');
 
   /* The aspect partner(s), e.g. robić → zrobić */
+  /* aspect from Wiktionary, or from the built-in pair list when Wiktionary had none */
+  const pairInfo = w => (self.App.aspectPairs && self.App.aspectPairs.index[w.lemma]) || null;
+  function aspectCode(w) {
+    if (w.aspect) return w.aspect;
+    const p = pairInfo(w);
+    return p ? p.aspect : '';
+  }
   function partners(w) {
-    const r = w.related || {};
-    if (w.aspect === 'impf') return { label: 'Perfective', words: r.perfective || [] };
-    if (w.aspect === 'pf') return { label: 'Imperfective', words: r.imperfective || [] };
+    const r = w.related || {}, a = aspectCode(w), p = pairInfo(w);
+    let words = a === 'impf' ? r.perfective || [] : a === 'pf' ? r.imperfective || [] : [];
+    if (!words.length && p && p.aspect === a) words = [p.partner];
+    if (a === 'impf') return { label: 'Perfective', words };
+    if (a === 'pf') return { label: 'Imperfective', words };
     return { label: '', words: [] };
   }
 
@@ -223,5 +232,5 @@
     return [...s].filter(x => x && !/\s/.test(x));
   }
 
-  App.grammar = { tagLabel, tagsOf, shortGloss, keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
+  App.grammar = { aspectCode, tagLabel, tagsOf, shortGloss, keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
 })(self.App = self.App || {});
