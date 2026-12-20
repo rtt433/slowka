@@ -170,12 +170,12 @@
       const t = nonPastTense(w);
       if (t) PERSONS.forEach(([p, l]) => {
         const a = f(w, p + '|' + t);
-        if (a.length) out.push({ tag: p + '|' + t, before: l.split(' / ')[0], after: '', answers: a, hint: `${L} · ${t === 'pres' ? 'present' : 'future'}` });
+        if (a.length) out.push({ tag: p + '|' + t, before: l.split(' / ')[0], after: '', answers: a, hint: `${L} · ${t === 'pres' ? 'present' : 'future'}`, en: verbEnglish(w, p + '|' + t) });
       });
       [['3|s|m|past', 'on (wczoraj)'], ['3|s|f|past', 'ona (wczoraj)'], ['3|p|vr|past', 'oni (wczoraj)'], ['1|s|m|past', 'ja, man (wczoraj)'], ['1|s|f|past', 'ja, woman (wczoraj)']]
-        .forEach(([tag, l]) => { const a = f(w, tag); if (a.length) out.push({ tag, before: l, after: '', answers: a, hint: `${L} · past` }); });
+        .forEach(([tag, l]) => { const a = f(w, tag); if (a.length) out.push({ tag, before: l, after: '', answers: a, hint: `${L} · past`, en: verbEnglish(w, tag, true) }); });
       const imp = f(w, '2|s|impr');
-      if (imp.length) out.push({ tag: '2|s|impr', before: '(ty)', after: '!', answers: imp, hint: `${L} · command` });
+      if (imp.length) out.push({ tag: '2|s|impr', before: '(ty)', after: '!', answers: imp, hint: `${L} · command`, en: verbEnglish(w, '2|s|impr') });
     } else if (isNoun(w)) {
       // whole sentences that work for almost any noun; the English shows what the sentence means
       const g = shortGloss(w), gs = plural(g);
@@ -190,9 +190,11 @@
       ];
       frames.forEach(([tag, b, a, lab, en]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}`, en, exact: true }); });
     } else if (isAdj(w)) {
-      [['nom|f|s', 'To jest', 'ulica.', 'feminine'], ['nom|n|s', 'To jest', 'okno.', 'neuter'], ['vr|nom|p', 'To są', 'ludzie.', 'plural, men'],
-       ['nv|nom|p', 'To są', 'książki.', 'plural'], ['gen|f|s', 'Nie ma', 'kawy.', 'genitive fem.']]
-        .forEach(([tag, b, a, lab]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}` }); });
+      const ag = shortGloss(w), an = /^[aeiou]/i.test(ag) ? 'an' : 'a';
+      [['nom|f|s', 'To jest', 'ulica.', 'feminine', `It's ${an} ${ag} street.`], ['nom|n|s', 'To jest', 'okno.', 'neuter', `It's ${an} ${ag} window.`],
+       ['vr|nom|p', 'To są', 'ludzie.', 'plural, men', `They are ${ag} people.`], ['nv|nom|p', 'To są', 'książki.', 'plural', `They are ${ag} books.`],
+       ['gen|f|s', 'Nie ma', 'kawy.', 'genitive fem.', `There's no ${ag} coffee.`]]
+        .forEach(([tag, b, a, lab, en]) => { const ans = f(w, tag); if (ans.length) out.push({ tag, before: b, after: a, answers: ans, hint: `${L} · ${lab}`, en }); });
     }
     return out;
   }
@@ -201,6 +203,48 @@
   function shortGloss(w) {
     return String((w.meanings && w.meanings[0]) || w.lemma).replace(/\s*[\[(].*$/, '').split(/[;,]/)[0].replace(/^(a|an|the)\s+/i, '').trim() || w.lemma;
   }
+  /* ---- English for verb drills: "wy ___" → "you (plural) hurt" ---- */
+  const IRR = ('be:was arise:arose awake:awoke bear:bore beat:beat become:became begin:began bend:bent bet:bet bind:bound bite:bit bleed:bled blow:blew '
+    + 'break:broke breed:bred bring:brought build:built burn:burnt burst:burst buy:bought catch:caught choose:chose cling:clung come:came cost:cost creep:crept '
+    + 'cut:cut deal:dealt dig:dug do:did draw:drew dream:dreamt drink:drank drive:drove eat:ate fall:fell feed:fed feel:felt fight:fought find:found flee:fled '
+    + 'fly:flew forbid:forbade forget:forgot forgive:forgave freeze:froze get:got give:gave go:went grind:ground grow:grew hang:hung have:had hear:heard '
+    + 'hide:hid hit:hit hold:held hurt:hurt keep:kept kneel:knelt know:knew lay:laid lead:led lean:leant learn:learnt leave:left lend:lent let:let lie:lay '
+    + 'light:lit lose:lost make:made mean:meant meet:met overcome:overcame pay:paid put:put quit:quit read:read ride:rode ring:rang rise:rose run:ran say:said '
+    + 'see:saw seek:sought sell:sold send:sent set:set sew:sewed shake:shook shine:shone shoot:shot show:showed shrink:shrank shut:shut sing:sang sink:sank '
+    + 'sit:sat sleep:slept slide:slid smell:smelt speak:spoke speed:sped spell:spelt spend:spent spill:spilt spin:spun spit:spat split:split spoil:spoilt '
+    + 'spread:spread stand:stood steal:stole stick:stuck sting:stung stink:stank strike:struck swear:swore sweep:swept swim:swam swing:swung take:took '
+    + 'teach:taught tear:tore tell:told think:thought throw:threw understand:understood undertake:undertook upset:upset wake:woke wear:wore weep:wept '
+    + 'win:won wind:wound withdraw:withdrew write:wrote can:could will:would may:might must:had to').split(/ (?=[a-z]+:)/).reduce((o, x) => { const [a, b] = x.split(':'); o[a] = b; return o; }, {});
+  function verbGloss(w) {
+    const m = String((w.meanings && w.meanings[0]) || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[;,]/)[0].replace(/\s+/g, ' ').trim();
+    const g = m.replace(/^to\s+/i, '');
+    return /^[a-z][a-z' -]*$/i.test(g) ? g : '';
+  }
+  const firstWord = (g, f) => { const [a, ...r] = g.split(' '); return [f(a.toLowerCase()), ...r].join(' '); };
+  const third = v => ({ be: 'is', have: 'has', do: 'does', go: 'goes', can: 'can', must: 'must', may: 'may', will: 'will' }[v]
+    || (/[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : /(s|sh|ch|x|z|o)$/.test(v) ? v + 'es' : v + 's'));
+  const past = v => IRR[v] || (/e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied'
+    : /^[^aeiou]*[aeiou][bdgmnprt]$/.test(v) ? v + v.slice(-1) + 'ed' : v + 'ed');
+  const WHO_EN = { '1|s': 'I', '2|s': 'you', '3|s': 'he/she', '1|p': 'we', '2|p': 'you (plural)', '3|p': 'they' };
+  /* tag like "2|p|pres", "3|s|f|past", "2|s|impr" → an English line, or '' when the meaning is unclear */
+  function verbEnglish(w, tag, yesterday) {
+    const g = verbGloss(w);
+    if (!g) return '';
+    const p = tag.split('|'), who = p[0] + '|' + p[1], cap = x => x[0].toUpperCase() + x.slice(1);
+    if (p.includes('impr')) return cap(g) + '!';
+    if (p.includes('past')) {
+      const subj = who === '3|s' ? (p.includes('f') ? 'she' : p.includes('n') ? 'it' : 'he') : who === '1|s' ? 'I' : WHO_EN[who];
+      const v = firstWord(g, x => x === 'be' ? (/^(I|he|she|it)$/.test(subj) ? 'was' : 'were') : past(x));
+      return cap(`${yesterday ? 'yesterday ' : ''}${subj} ${v}.`);
+    }
+    if (p.includes('fut')) return cap(`${WHO_EN[who]} will ${g}.`);
+    if (p.includes('pres')) {
+      const v = who === '3|s' ? firstWord(g, third) : who === '1|s' ? firstWord(g, x => x === 'be' ? 'am' : x) : firstWord(g, x => x === 'be' ? 'are' : x);
+      return cap(`${WHO_EN[who]} ${v}.`);
+    }
+    return '';
+  }
+
   function plural(g) {
     const parts = g.split(' '), last = parts.pop();
     const p = /[^aeiou]y$/i.test(last) ? last.slice(0, -1) + 'ies' : /(s|sh|ch|x|z)$/i.test(last) ? last + 'es' : last + 's';
@@ -232,5 +276,5 @@
     return [...s].filter(x => x && !/\s/.test(x));
   }
 
-  App.grammar = { aspectCode, tagLabel, tagsOf, shortGloss, keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
+  App.grammar = { verbEnglish, aspectCode, tagLabel, tagsOf, shortGloss, keyForms, cardTable, tables, drills, partners, allForms, aspectName, genderName, genderShort, hasForms, isVerb, isNoun, isAdj, CASES };
 })(self.App = self.App || {});
