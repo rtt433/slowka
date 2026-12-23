@@ -7,7 +7,8 @@
   /* short English gloss for buttons: "to be able to; can, to know how (…)" → "to be able to; can, to know how" */
   function gloss(w) {
     const m = (w.meanings && w.meanings[0]) || '';
-    let s = m.replace(/\s*[\[(].*$/, '').trim() || m;
+    // keep clarifications like "change (money back)", drop labels like "(transitive)" at the start and [wiki notes]
+    let s = m.replace(/\[[^\]]*\]/g, '').replace(/^\s*(\([^)]*\)\s*)+/, '').replace(/\s+/g, ' ').trim() || m;
     if (s.length > 70) s = s.slice(0, 67).replace(/[\s,;]+\S*$/, '') + '…';
     return s;
   }
@@ -52,16 +53,28 @@
     return out;
   }
 
+  /* the plain English words a word can mean: "change (money back); the rest" → ["change", "rest"] */
+  function keyWords(w) {
+    const out = [];
+    (w.meanings || []).forEach(m => String(m).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[;,/]/).forEach(p => {
+      const k = p.toLowerCase().replace(/^\s*(to|a|an|the)\s+/, '').replace(/\s+/g, ' ').trim();
+      if (k && k.length > 1) out.push(k);
+    }));
+    return out;
+  }
+  const hasWord = (long, short) => new RegExp('(^|\\s)' + short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|\\s)').test(long);
+  const overlaps = (a, b) => a === b || hasWord(a, b) || hasWord(b, a);
   function mcOptions(w, pool, dir) {
     pool = pool.filter(x => !x.kind); // grammar cards are never options
     const samePos = pool.filter(x => x.id !== w.id && x.pos === w.pos);
     const others = pool.filter(x => x.id !== w.id && x.pos !== w.pos);
     const label = x => dir === 'pl-en' ? gloss(x) : x.lemma;
     const seen = new Set([label(w)]);
-    const opts = [];
+    const opts = [], mine = keyWords(w);
     for (const x of [...shuffle(samePos), ...shuffle(others)]) {
       const l = label(x);
       if (!l || seen.has(l)) continue;
+      if (keyWords(x).some(k => mine.some(m => overlaps(k, m)))) continue; // "change": reszta, zmiana and drobne would all be right
       seen.add(l); opts.push(l);
       if (opts.length === 3) break;
     }
