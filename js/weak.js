@@ -48,7 +48,7 @@
 
   const snap = ex => {
     const o = {};
-    ['type', 'kind', 'tag', 'lesson', 'choose', 'before', 'after', 'answers', 'hint', 'en', 'why', 'exact', 'mine'].forEach(k => { if (ex[k] !== undefined) o[k] = ex[k]; });
+    ['type', 'kind', 'tag', 'lesson', 'choose', 'before', 'after', 'answers', 'hint', 'en', 'why', 'exact', 'mine', 'who', 'alt', 'whoAlt'].forEach(k => { if (ex[k] !== undefined) o[k] = ex[k]; });
     return o;
   };
   const same = (a, wid, ex) => a.wid === wid && a.ex.before === ex.before && a.ex.after === ex.after && String(a.ex.answers) === String(ex.answers);

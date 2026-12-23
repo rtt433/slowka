@@ -69,7 +69,50 @@
     return shuffle([label(w), ...opts]);
   }
 
-  function make(type, w, pool) {
+  /* Past/conditional verb forms for ja, ty, my, wy show the gender, which the sentence alone can't tell you:
+     Załatwiłeś (you = a man) / Załatwiłaś (you = a woman). The exercise says which one it wants,
+     and the other form is accepted too. */
+  const WHO = {
+    '1|s|m': 'I = a man', '1|s|f': 'I = a woman', '2|s|m': 'you = a man', '2|s|f': 'you = a woman',
+    '1|p|vr': 'we = men or mixed', '1|p|nv': 'we = women only', '2|p|vr': 'you all = men or mixed', '2|p|nv': 'you all = women only'
+  };
+  const SWAP_G = { m: 'f', f: 'm', vr: 'nv', nv: 'vr' };
+  const ENDINGS = [['ąłem', 'ęłam'], ['ąłeś', 'ęłaś'], ['łbym', 'łabym'], ['łbyś', 'łabyś'], ['łem', 'łam'], ['łeś', 'łaś'],
+    ['libyśmy', 'łybyśmy'], ['libyście', 'łybyście'], ['liśmy', 'łyśmy'], ['liście', 'łyście']];
+  function genderInfo(w, form, tag) {
+    const tags = tag ? [tag] : (App.explain ? App.explain.tagsFor(w, form) : []);
+    for (const t of tags) {
+      const p = t.split('|');
+      if (!(p.includes('past') || p.includes('cond')) || !/^[12]$/.test(p[0])) continue;
+      const g = p.find(x => SWAP_G[x]), key = p[0] + '|' + p[1] + '|' + g;
+      if (!g || !WHO[key]) continue;
+      const otherTag = p.map(x => x === g ? SWAP_G[g] : x).join('|');
+      const otherKey = p[0] + '|' + p[1] + '|' + SWAP_G[g];
+      let alt = (w.forms && w.forms[otherTag] || [])[0];
+      if (!alt && !(w.forms && Object.keys(w.forms).length > 5)) { // no table: swap the ending
+        const fem = g === 'f' || g === 'nv';
+        for (const [m, f] of ENDINGS) {
+          const [from, to] = fem ? [f, m] : [m, f];
+          if (form.toLowerCase().endsWith(from)) { alt = form.slice(0, -from.length) + to; break; }
+        }
+      }
+      if (alt && /^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(form)) alt = alt[0].toUpperCase() + alt.slice(1);
+      return { who: WHO[key], alt, whoAlt: WHO[otherKey] };
+    }
+    return null;
+  }
+  function withGender(ex, w) {
+    if (!ex || !['cloze', 'listen', 'drill'].includes(ex.type) || ex.kind === 'aspect' || ex.who || !G.isVerb(w)) return ex;
+    if (ex.type === 'drill' && !ex.exact) return ex; // "ja, man (wczoraj) ___" already says it
+    const gi = genderInfo(w, ex.answers[0], ex.tag);
+    if (!gi) return ex;
+    ex.who = gi.who;
+    if (gi.alt && !ex.answers.includes(gi.alt)) { ex.answers = [...ex.answers, gi.alt]; ex.alt = gi.alt; ex.whoAlt = gi.whoAlt; }
+    return ex;
+  }
+
+  function make(type, w, pool) { return withGender(makeRaw(type, w, pool), w); }
+  function makeRaw(type, w, pool) {
     switch (type) {
       case 'intro': return { type: 'flash', word: w, front: 'pl', intro: true };
       case 'flash-pl': return { type: 'flash', word: w, front: 'pl' };
@@ -142,5 +185,5 @@
     return make('type', w, pool);
   }
 
-  App.exercises = { formDrills, forWord, make, gloss, clozes };
+  App.exercises = { genderInfo, formDrills, forWord, make, gloss, clozes };
 })(self.App = self.App || {});

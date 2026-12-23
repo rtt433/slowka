@@ -113,8 +113,8 @@
   function clozeHint(ex, w) {
     const same = ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
     const a = aspectOf(w);
-    if (showWordUpfront() && !same) return `<p class="sub center" id="baseWord">(${esc(w.lemma)}${a ? ' · ' + a : ''})</p>`;
-    const info = [ex.en ? '' : X.gloss(w), a ? 'verb · ' + a : ''].filter(Boolean).join(' · ');
+    if (showWordUpfront() && !same) return `<p class="sub center" id="baseWord">(${esc([w.lemma, a, ex.who].filter(Boolean).join(' · '))})</p>`;
+    const info = [ex.en ? '' : X.gloss(w), a ? 'verb · ' + a : '', ex.who].filter(Boolean).join(' · ');
     return `<p class="sub center" id="baseWord">${info ? '(' + esc(info) + ')' : ''}</p>`;
   }
 
@@ -186,7 +186,7 @@
     else if (ex.type === 'listen') top = `<p class="kicker center">Listen and write the missing word</p>
       <div class="center"><button class="btn big play" id="play" type="button">${playIcon} Play sentence</button></div>
       <p class="sentence masked" id="masked" lang="pl"><span class="m">${esc(ex.before)}</span><span class="blank">____</span><span class="m">${esc(ex.after)}</span></p>
-      ${aspectOf(w) ? `<p class="sub center">(verb · ${aspectOf(w)})</p>` : ''}
+      ${aspectOf(w) ? `<p class="sub center">(${esc(['verb', aspectOf(w), ex.who].filter(Boolean).join(' · '))})</p>` : ''}
       ${ex.en ? `<p class="sub center" id="listenEn" hidden><i>${esc(ex.en)}</i></p>` : ''}
       <div class="row center"><button class="btn tiny" id="showText" type="button">Show the text</button><button class="btn tiny" id="slow" type="button">Slower</button></div>`;
     else if (ex.type === 'gram') {
@@ -199,7 +199,7 @@
       <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span></p><p class="sub center">${esc(ex.hint)} · ${esc(X.gloss(w))}</p>`;
     else top = `<p class="kicker center">Put it in the right form</p>
       <p class="sentence" lang="pl">${ex.exact ? `${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}` : `${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}`}</p>
-      <p class="sub center">(${esc(ex.hint)}${aspectOf(w) ? ' · ' + aspectOf(w) : ''})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
+      <p class="sub center">(${esc([ex.hint, aspectOf(w), ex.who].filter(Boolean).join(' · '))})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
     frame(`${top}
       <form id="ansF" class="answer" autocomplete="off">
         <input id="ans" lang="pl" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
@@ -215,7 +215,7 @@
       if (wordHidden && !S.current.wordShown) { // step 1: which word? (no penalty)
         S.current.wordShown = true;
         const a = aspectOf(w);
-        $('#baseWord').textContent = `(${w.lemma}${a ? ' · ' + a : ''})`;
+        $('#baseWord').textContent = `(${[w.lemma, a, ex.who].filter(Boolean).join(' · ')})`;
         $('#hint').textContent = 'More hint';
         input.focus(); return;
       }
@@ -251,6 +251,7 @@
         const lab = ex.tag ? App.grammar.tagLabel(ex.tag) : (String(ex.hint || '').split('·')[1] || '').replace(/\(.*$/, '').trim();
         detail += `<span class="why">Here the ${esc(lab || 'form')} looks the same as the dictionary form <b lang="pl">${esc(w.lemma)}</b>.</span>`;
       }
+      if (ex.alt) detail += `<span class="why"><b lang="pl">${esc(ex.answers[0])}</b> (${esc(ex.who)}) · <b lang="pl">${esc(ex.alt)}</b> (${esc(ex.whoAlt)}). Both are accepted.</span>`;
       const done = ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' || (ex.type === 'drill' && ex.exact) ? ex.before + r.expected + ex.after
         : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';
       feedback(outcome, r.expected, explain + detail, done, ex.en);
