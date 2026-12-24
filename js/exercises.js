@@ -166,6 +166,13 @@
         const c = clozes(w).filter(x => x.en);
         return c.length ? { type: 'speak', word: w, ...pick(c) } : null;
       }
+      case 'mixup': { // words people mix up: "___ nie wiem, co powiedzieć." (właściwie / rzeczywiście / naprawdę)
+        const C = App.confusables, gs = C && C.index[w.lemma];
+        if (!gs) return null;
+        const g = C.list[pick(gs)], mine = g[1].filter(s => s[3] === w.lemma);
+        const x = C.gap(g, pick(mine.length ? mine : g[1]));
+        return x ? { type: 'gram', word: w, lesson: 'g-confuse', ...x } : null;
+      }
       case 'choose': { // aspect in context: "Codziennie ___ zakupy." (robić / zrobić)
         const AP = App.aspectPairs;
         if (!AP || !AP.index[w.lemma]) return null;
@@ -187,9 +194,9 @@
   const PLAN = [
     ['mc-pl-en', 'mc-en-pl', 'flash-pl'],                               // 0: new / just missed
     ['mc-pl-en', 'mc-en-pl', 'cloze', 'flash-en', 'listen'],             // 1
-    ['type', 'cloze', 'mc-en-pl', 'drill', 'listen', 'aspect', 'choose'],  // 2
-    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect', 'choose'],     // 3
-    ['cloze', 'drill', 'type', 'speak', 'listen', 'choose'],               // 4
+    ['type', 'cloze', 'mc-en-pl', 'drill', 'listen', 'aspect', 'choose', 'mixup'],  // 2
+    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect', 'choose', 'mixup'],     // 3
+    ['cloze', 'drill', 'type', 'speak', 'listen', 'choose', 'mixup'],               // 4
     ['cloze', 'drill', 'type', 'speak']                                  // 5 mastered
   ];
 

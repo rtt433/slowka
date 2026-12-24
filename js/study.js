@@ -36,7 +36,7 @@
     let ex;
     if (item.ex) ex = { ...item.ex, word: w };
     else if (S.opts.type) {
-      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect', 'choose'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
+      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect', 'choose', 'mixup'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
       for (const t of App.util.shuffle(map)) { ex = X.make(t, w, pool()); if (ex) break; }
       if (!ex) ex = X.make('flash-pl', w, pool()); // word has no sentence/forms: fall back to a flashcard
     } else if (!S.opts.graded) {
@@ -114,6 +114,15 @@
   const showWordUpfront = () => App.state.settings.clozeWord === 'show';
   /* "(noun · accusative plural)": the word itself stays hidden until Hint, so you have to recall it.
      Without an English line you get the meaning instead of "noun". */
+  /* did you type one of your other words (or one of its forms) instead of this one? */
+  function mixedWith(val, w) {
+    const k = t => App.check.fold(App.check.normalize(t)); // ignore missing Polish letters
+    const v = k(val);
+    if (!v || v.length < 3 || w.kind) return null;
+    if (k(w.lemma) === v || Object.values(w.forms || {}).some(fs => fs.some(f => k(f) === v))) return null; // a form of the right word
+    return App.state.words.find(x => x.id !== w.id && !x.kind && x.lemma !== w.lemma &&
+      (k(x.lemma) === v || Object.values(x.forms || {}).some(fs => fs.some(f => k(f) === v)))) || null;
+  }
   function drillInfo(ex, w, showWord) {
     const h = String(ex.hint || '');
     const form = h.startsWith(w.lemma + ' · ') ? h.slice(w.lemma.length + 3) : h === w.lemma ? '' : h;
@@ -256,6 +265,8 @@
       let outcome = r.result === 'exact' ? 'right' : r.result;
       if (outcome === 'right' && S.current.hinted) outcome = 'almost';
       if (App.weak) App.weak.note(ex, w, r.result !== 'wrong' && !S.current.hinted && !gaveUp ? 'right' : outcome === 'wrong' ? 'wrong' : '', r.expected);
+      const mixed = outcome === 'wrong' && !gaveUp ? mixedWith(val, w) : null; // typed another word of yours?
+      if (mixed && App.weak) App.weak.noteMix(ex, w, mixed);
       let detail = r.result === 'almost' ? `Watch the Polish letters: <b lang="pl">${App.check.diffHtml(val, r.expected)}</b>` :
         (outcome === 'almost' ? 'Your answer was right, but you used Hint, so it counts as “almost”.' : '');
       const explain = ex.why ? `<span class="why">${esc(ex.why)}</span>` :
@@ -264,6 +275,7 @@
         const lab = ex.tag ? App.grammar.tagLabel(ex.tag) : (String(ex.hint || '').split('·')[1] || '').replace(/\(.*$/, '').trim();
         detail += `<span class="why">Here the ${esc(lab || 'form')} looks the same as the dictionary form <b lang="pl">${esc(w.lemma)}</b>.</span>`;
       }
+      if (mixed) detail += `<span class="why">You wrote <b lang="pl">${esc(mixed.lemma)}</b> (${esc(X.gloss(mixed))}). That's a different word. Here it's <b lang="pl">${esc(w.lemma)}</b> = ${esc(X.gloss(w))}. These two are now on your Weak spots list.</span>`;
       if (ex.alt) detail += `<span class="why"><b lang="pl">${esc(ex.answers[0])}</b> (${esc(ex.who)}) · <b lang="pl">${esc(ex.alt)}</b> (${esc(ex.whoAlt)}). Both are accepted.</span>`;
       const done = ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' || (ex.type === 'drill' && ex.exact) ? ex.before + r.expected + ex.after
         : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';

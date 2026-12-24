@@ -79,6 +79,18 @@
     save(d);
   }
 
+  /* you typed word B where word A was right: practise the two side by side */
+  function noteMix(ex, w, other) {
+    const ids = [w.id, other.id].sort(), key = 'mix:' + ids.join('|');
+    const d = load();
+    const e = d[key] || (d[key] = { label: `${w.lemma} ↔ ${other.lemma}`, sub: 'words you mixed up', items: [], misses: 0 });
+    e.misses++; e.last = Date.now();
+    e.items = e.items.filter(a => !same(a, w.id, ex));
+    e.items.push({ wid: w.id, ex: snap(ex), t: Date.now() });
+    if (e.items.length > MAX_ITEMS) e.items = e.items.slice(-MAX_ITEMS);
+    save(d);
+  }
+
   /* biggest weak spots first: { key, label, sub, count } */
   function top(n = 3) {
     const d = load(), now = Date.now(), ids = new Set((App.state.words || []).map(w => w.id));
@@ -105,6 +117,13 @@
     } else if (key.startsWith('lesson:')) {
       const id = key.slice(7);
       for (const w of shuffle(words.filter(w => w.kind === 'grammar' && w.gram.lesson === id))) out.push({ type: 'gram', word: w, ...w.gram });
+    } else if (key.startsWith('mix:')) {
+      const pair = key.slice(4).split('|').map(id => words.find(w => w.id === id) || (App.state.words || []).find(w => w.id === id)).filter(Boolean);
+      if (pair.length === 2) {
+        const hint = pair.map(w => w.lemma).join(' / '), why = pair.map(w => `${w.lemma} = ${X.gloss(w)}`).join(' · ');
+        for (const w of pair) for (const c of X.clozes(w)) out.push({ type: 'gram', word: w, lesson: 'g-confuse', before: c.before, after: c.after, answers: c.answers, hint, en: c.en, why });
+      }
+      return shuffle(out).slice(0, max);
     } else if (key === 'partner') {
       for (const w of shuffle(words.filter(w => !w.kind && G().partners(w).words.length))) { const e = X.make('aspect', w, []); if (e) out.push(e); }
     } else {
@@ -134,5 +153,5 @@
 
   function clear(key) { const d = load(); delete d[key]; save(d); }
 
-  App.weak = { note, top, practise, category, clear, KEY };
+  App.weak = { noteMix, note, top, practise, category, clear, KEY };
 })(self.App = self.App || {});
