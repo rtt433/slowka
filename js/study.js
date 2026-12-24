@@ -11,7 +11,7 @@
     words = words.filter(w => !w.pending && w.meanings.length);
     if (!words.length) { App.toast('No words to practise here yet'); return; }
     const queue = opts.items ? opts.items.filter(i => words.some(w => w.id === i.id)) : words.map(w => ({ id: w.id })); // items: ready-made exercises (weak spots)
-    S = { byId: new Map(words.map(w => [w.id, w])), queue, opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), repeated: new Set(), total: queue.length, current: null };
+    S = { byId: new Map(words.map(w => [w.id, w])), queue, opts, done: 0, answered: 0, learned: 0, right: 0, missed: new Set(), repeated: new Set(), total: queue.length, current: null, history: [] };
     $('#study').hidden = false;
     document.body.classList.add('studying');
     next();
@@ -56,9 +56,11 @@
         <button class="icon" id="sClose" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <span class="sub">${S.done}/${S.done + left}</span>
+        ${S.history.length && !S.finished ? `<button class="icon" id="sHist" aria-label="Answers so far" title="Answers so far"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></svg></button>` : ''}
       </div>
       <div class="sbody">${inner}</div>`;
     $('#sClose').addEventListener('click', () => (S.done && !S.finished ? summary() : close()));
+    $('#sHist')?.addEventListener('click', openHistory);
     $('#study').querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); App.speech.say(b.dataset.say); }));
   }
 
@@ -175,6 +177,7 @@
     const choose = b => {
       if (S.current.locked) return; S.current.locked = true;
       const ok = ex.options[+b.dataset.o] === ex.correct;
+      S.current.typed = ex.options[+b.dataset.o];
       btns.forEach(x => { if (ex.options[+x.dataset.o] === ex.correct) x.classList.add('good'); x.disabled = true; });
       if (!ok) b.classList.add('bad');
       feedback(ok ? 'right' : 'wrong', ex.correct, '');
@@ -245,6 +248,7 @@
     function submit(gaveUp) {
       if (S.current.locked) return;
       const val = input.value;
+      S.current.typed = gaveUp ? '' : val;
       if (!gaveUp && !val.trim()) { input.focus(); return; }
       S.current.locked = true;
       input.disabled = true;
@@ -291,6 +295,7 @@
   /* ---- result panel ---- */
   function feedback(outcome, expected, detail, fullSentence, en) {
     const { w } = S.current;
+    S.current.fb = { expected, sentence: fullSentence || '', en: en || '' };
     const title = { right: 'Dobrze!', almost: 'Prawie! Almost', wrong: 'Not quite' }[outcome];
     const panel = document.createElement('div');
     panel.className = 'feedback ' + outcome;
@@ -321,6 +326,7 @@
     S.current.answered = true;
     const outcome = ok === 'almost' ? 'almost' : ok ? 'right' : 'wrong';
     S.done++; S.answered++;
+    S.history.push(historyEntry(outcome));
     App.log.add();
     if (outcome !== 'wrong') S.right++; else S.missed.add(w.id);
     if (S.opts.graded) {
@@ -339,6 +345,39 @@
     next();
   }
 
+  /* ---- answers so far: to check words you mix up, mid-session or at the end ---- */
+  function historyEntry(outcome) {
+    const { w, ex, fb = {}, typed = '' } = S.current;
+    const isGram = w.kind === 'grammar';
+    return {
+      outcome, lemma: isGram ? '' : w.lemma, gloss: isGram ? (ex.hint || '') : X.gloss(w), wid: w.id,
+      sentence: fb.sentence || '', en: fb.en || '', expected: ex.dir === 'en-pl' || !fb.expected ? '' : fb.expected,
+      typed: outcome === 'right' ? '' : typed, mc: ex.dir || '', type: ex.type
+    };
+  }
+  function historyList() {
+    const mark = { right: '✓', almost: '≈', wrong: '✗' };
+    return `<ol class="hist" reversed>${[...S.history].reverse().map(h => `<li class="${h.outcome}">
+      <span class="mk" aria-label="${h.outcome}">${mark[h.outcome]}</span>
+      <div>
+        ${h.lemma ? `<p><b lang="pl">${esc(h.lemma)}</b> ${App.views.speakBtn(h.lemma)} <span class="sub">${esc(h.gloss)}</span></p>` : `<p class="sub">${esc(h.gloss)}</p>`}
+        ${h.sentence ? `<p lang="pl">${esc(h.sentence)} ${App.views.speakBtn(h.sentence)}</p>${h.en ? `<p class="sub"><i>${esc(h.en)}</i></p>` : ''}` : ''}
+        ${h.outcome !== 'right' && h.typed ? `<p class="sub">You answered: <s lang="pl">${esc(h.typed)}</s>${h.expected && h.expected !== h.lemma ? ` → <b lang="pl">${esc(h.expected)}</b>` : ''}</p>` : ''}
+      </div></li>`).join('')}</ol>`;
+  }
+  function openHistory() {
+    if ($('#histView')) return;
+    const v = document.createElement('div');
+    v.id = 'histView'; v.className = 'histview';
+    v.innerHTML = `<div class="shead"><button class="icon" id="hBack" aria-label="Back to the exercise"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b>Answers so far</b><span class="sub">${S.history.length}</span></div>
+      <div class="sbody">${historyList()}<button class="btn primary big" id="hBack2">Back to the exercise</button></div>`;
+    $('#study').append(v);
+    v.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); App.speech.say(b.dataset.say); }));
+    $('#hBack').addEventListener('click', closeHistory); $('#hBack2').addEventListener('click', closeHistory);
+  }
+  function closeHistory() { $('#histView')?.remove(); setTimeout(() => ($('#ans') || $('#cont'))?.focus(), 30); }
+
   function summary() {
     const missed = [...S.missed].map(word).filter(Boolean);
     S.finished = true; S.queue = [];
@@ -353,15 +392,17 @@
       <p class="sub center">answers right</p>` : ''}
       ${learned}
       ${missed.length ? `<h4>To look at again</h4><ul class="list">${missed.map(w => w.kind === 'grammar' ? `<li><a href="#grammar" data-close><span class="l" lang="pl">${esc(w.gram.before + w.gram.answers[0] + w.gram.after)}</span><span class="g">${esc(w.lemma)}</span></a></li>` : `<li><a href="#w-${w.id}" data-close><span class="l" lang="pl">${esc(w.lemma)}</span><span class="g">${esc(X.gloss(w))}</span></a></li>`).join('')}</ul>` : ''}
+      ${S.history.length ? `<details class="histbox"><summary>All your answers (${S.history.length})</summary>${historyList()}</details>` : ''}
       <button class="btn primary big" id="fin">Done</button></div>`);
     $('#fin').addEventListener('click', close);
+    $('#study').querySelectorAll('.histbox [data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); App.speech.say(b.dataset.say); }));
     $('#study').querySelectorAll('[data-close]').forEach(a => a.addEventListener('click', close));
     S.queue = [];
   }
 
   document.addEventListener('keydown', e => {
     if (!S || $('#study').hidden) return;
-    if (e.key === 'Escape') { $('#sClose')?.click(); return; }
+    if (e.key === 'Escape') { if ($('#histView')) { closeHistory(); return; } $('#sClose')?.click(); return; }
     if (e.key === 'Enter' && $('#cont') && !['ans', 'cont'].includes(document.activeElement?.id)) { e.preventDefault(); $('#cont').click(); return; }
     if (S.current?.keys && !S.current.locked) S.current.keys(e);
   });

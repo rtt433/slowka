@@ -314,3 +314,14 @@ details.sect[open] > summary { margin-bottom: 6px; }
 .weaklist li span { display: grid; }
 .weaklist small { color: var(--muted, #777); font-size: .85em; }
 small.en, .en { display: block; font-style: italic; margin-top: 4px; }
+
+/* answers so far (session history) */
+.histview { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; padding-top: env(safe-area-inset-top); }
+.histview .shead b { flex: 1; }
+.hist { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.hist li { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.hist li p { margin: 2px 0; }
+.hist .mk { font-weight: 700; width: 1.2em; flex: none; text-align: center; }
+.hist li.right .mk { color: var(--good); } .hist li.almost .mk { color: var(--almost); } .hist li.wrong .mk { color: var(--bad); }
+.hist li.wrong { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.histbox { margin: 18px 0; } .histbox summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
