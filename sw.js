@@ -1,6 +1,6 @@
 /* sw.js — makes the app work offline. Bump VERSION whenever you change any file,
    so phones pick up the new version. Wiktionary lookups are never cached here. */
-const VERSION = 'slowka-v2.0.3';
+const VERSION = 'slowka-v2.0.4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/util.js', 'js/check.js', 'js/srs.js', 'js/grammar.js', 'js/explain.js', 'js/store.js', 'js/wiktionary.js',

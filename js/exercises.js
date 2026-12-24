@@ -41,8 +41,11 @@
     const basic = G.isVerb(w) ? ['inf'] : G.isNoun(w) ? ['nom|s'] : ['nom|m|s'];
     const out = [];
     for (const c of clozes(w)) {
-      const tags = G.tagsOf(w, c.answers[0]);
+      let tags = G.tagsOf(w, c.answers[0]);
       if (!tags.length || tags.every(t => basic.includes(t))) continue;
+      // the sentence often decides an ambiguous form: "przez ___" → accusative, not "nominative plural or genitive singular"
+      const cl = App.explain && App.explain.clue(c.before, [...new Set(tags.map(t => t.split('|').find(x => /^(nom|gen|dat|acc|ins|loc|voc)$/.test(x))).filter(Boolean))]);
+      if (cl) { const fit = tags.filter(t => cl.cases.some(k => t.split('|').includes(k))); if (fit.length) tags = fit; }
       const labels = [...new Set(tags.filter(t => !basic.includes(t)).map(G.tagLabel).filter(Boolean))];
       if (!labels.length) continue;
       out.push({

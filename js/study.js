@@ -110,6 +110,14 @@
   /* the word in brackets tells you WHICH word to put in the right form. By default it stays hidden
      (like Clozemaster): you get the English sentence, and Hint reveals the word first. Setting: More → Study settings. */
   const showWordUpfront = () => App.state.settings.clozeWord === 'show';
+  /* "(noun · accusative plural)": the word itself stays hidden until Hint, so you have to recall it.
+     Without an English line you get the meaning instead of "noun". */
+  function drillInfo(ex, w, showWord) {
+    const h = String(ex.hint || '');
+    const form = h.startsWith(w.lemma + ' · ') ? h.slice(w.lemma.length + 3) : h === w.lemma ? '' : h;
+    const what = showWord ? w.lemma : ex.en ? (G.isVerb(w) ? 'verb' : G.isNoun(w) ? 'noun' : G.isAdj(w) ? 'adjective' : String(w.pos || 'word').toLowerCase()) : X.gloss(w);
+    return [what, form, aspectOf(w), ex.who].filter(Boolean).join(' · ');
+  }
   function clozeHint(ex, w) {
     const same = ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
     const a = aspectOf(w);
@@ -199,7 +207,7 @@
       <p class="sentence" lang="pl">${esc(ex.before)} <span class="blank">____</span></p><p class="sub center">${esc(ex.hint)} · ${esc(X.gloss(w))}</p>`;
     else top = `<p class="kicker center">Put it in the right form</p>
       <p class="sentence" lang="pl">${ex.exact ? `${esc(ex.before)}<span class="blank">____</span>${esc(ex.after)}` : `${esc(ex.before)} <span class="blank">____</span> ${esc(ex.after)}`}</p>
-      <p class="sub center">(${esc([ex.hint, aspectOf(w), ex.who].filter(Boolean).join(' · '))})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
+      <p class="sub center" id="baseWord">(${esc(drillInfo(ex, w, showWordUpfront()))})</p>${ex.en ? `<p class="sub center"><i>${esc(ex.en)}</i></p>` : ''}`;
     frame(`${top}
       <form id="ansF" class="answer" autocomplete="off">
         <input id="ans" lang="pl" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer">
@@ -210,12 +218,13 @@
     const input = $('#ans');
     setTimeout(() => input.focus(), 60);
     let hints = 0;
-    const wordHidden = ex.type === 'cloze' && !showWordUpfront() && !ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma));
+    const isDrill = ex.type === 'drill' && ex.kind !== 'aspect';
+    const wordHidden = !showWordUpfront() && (isDrill || (ex.type === 'cloze' && !ex.answers.some(a => App.check.normalize(a) === App.check.normalize(w.lemma))));
     $('#hint').addEventListener('click', () => {
       if (wordHidden && !S.current.wordShown) { // step 1: which word? (no penalty)
         S.current.wordShown = true;
         const a = aspectOf(w);
-        $('#baseWord').textContent = `(${[w.lemma, a, ex.who].filter(Boolean).join(' · ')})`;
+        $('#baseWord').textContent = isDrill ? `(${drillInfo(ex, w, true)})` : `(${[w.lemma, a, ex.who].filter(Boolean).join(' · ')})`;
         $('#hint').textContent = 'More hint';
         input.focus(); return;
       }
