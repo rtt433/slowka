@@ -87,7 +87,7 @@
     ${exampleHtml(w)}`;
   const exampleHtml = w => {
     const e = (w.sentence && w.sentence.pl) ? w.sentence : w.examples[0];
-    return e && e.pl ? `<p class="example" lang="pl">${esc(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small class="en">${esc(e.en)}</small>` : ''}</p>` : '';
+    return e && e.pl ? `<p class="example" lang="pl">${App.wordInfo.html(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small class="en">${esc(e.en)}</small>` : ''}</p>` : '';
   };
 
   /* the word in brackets tells you WHICH word to use, so you can put it in the right form.
@@ -315,7 +315,8 @@
       <h3>${title}</h3>
       ${outcome !== 'right' ? `<p>Answer: <b lang="pl">${esc(expected)}</b> ${App.views.speakBtn(expected)}</p>` : ''}
       ${detail ? `<p>${detail}</p>` : ''}
-      ${fullSentence ? `<p lang="pl" class="sub">${esc(fullSentence)} ${App.views.speakBtn(fullSentence)}${en ? `<small class="en">${esc(en)}</small>` : ''}</p>` : ''}
+      ${fullSentence ? `<p lang="pl" class="sub">${App.wordInfo.html(fullSentence)} ${App.views.speakBtn(fullSentence)}${en ? `<small class="en">${esc(en)}</small>` : ''}</p>
+      ${localStorage.getItem('slowka.twTapped') ? '' : '<p class="tiphint">Tap any word to see what it means.</p>'}` : ''}
       ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
       ${w.kind === 'grammar' ? '' : aspectLine(w)}
       ${!fullSentence && w.kind !== 'grammar' && S.current.ex.type !== 'drill' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
@@ -373,7 +374,7 @@
       <span class="mk" aria-label="${h.outcome}">${mark[h.outcome]}</span>
       <div>
         ${h.lemma ? `<p><b lang="pl">${esc(h.lemma)}</b> ${App.views.speakBtn(h.lemma)} <span class="sub">${esc(h.gloss)}</span></p>` : `<p class="sub">${esc(h.gloss)}</p>`}
-        ${h.sentence ? `<p lang="pl">${esc(h.sentence)} ${App.views.speakBtn(h.sentence)}</p>${h.en ? `<p class="sub"><i>${esc(h.en)}</i></p>` : ''}` : ''}
+        ${h.sentence ? `<p lang="pl">${App.wordInfo.html(h.sentence)} ${App.views.speakBtn(h.sentence)}</p>${h.en ? `<p class="sub"><i>${esc(h.en)}</i></p>` : ''}` : ''}
         ${h.outcome !== 'right' && h.typed ? `<p class="sub">You answered: <s lang="pl">${esc(h.typed)}</s>${h.expected && h.expected !== h.lemma ? ` → <b lang="pl">${esc(h.expected)}</b>` : ''}</p>` : ''}
       </div></li>`).join('')}</ol>`;
   }

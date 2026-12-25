@@ -326,7 +326,7 @@
         <ol class="defs">${w.meanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
         ${w.meaningsSource === 'ai' ? '<p class="sub"><span class="badge">AI</span> meanings written by AI; check them if something looks odd.</p>' : ''}
         ${w.aiTip ? `<p class="tip"><b>Tip</b> ${esc(w.aiTip)} <span class="badge">AI</span></p>` : ''}
-        ${w.sentence ? `<blockquote lang="pl">${esc(w.sentence.pl)} ${speakBtn(w.sentence.pl)}${w.sentence.en ? `<small>${esc(w.sentence.en)}</small>` : ''}</blockquote>` : ''}
+        ${w.sentence ? `<blockquote lang="pl">${App.wordInfo.html(w.sentence.pl)} ${speakBtn(w.sentence.pl)}${w.sentence.en ? `<small>${esc(w.sentence.en)}</small>` : ''}</blockquote>` : ''}
         ${w.tags.length ? `<p class="row wrap">${w.tags.map(t => `<span class="chip on small">${esc(t)}</span>`).join('')}</p>` : ''}
         <p class="sub">${w.srs.introduced ? `Next review: ${due} · seen ${w.srs.seen}× · ${w.srs.right} right` : 'Not studied yet'}</p>
         <div class="row two actions"><button class="btn primary" id="practise1">Practise</button><button class="btn" id="edit">Edit</button></div>
@@ -341,7 +341,7 @@
             ${t.head.some(Boolean) ? `<thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
             <tbody>${t.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td lang="pl">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}
           ${w.formsSource === 'ai' ? '<p class="sub"><span class="badge">AI</span> These forms were written by AI because Wiktionary had none.</p>' : ''}
-          ${w.examples.length ? `<h4>Examples</h4><ul class="ex">${w.examples.map(x => `<li lang="pl">${esc(x.pl)} ${x.src === 'ai' ? '<span class="badge">AI</span>' : ''} ${speakBtn(x.pl)}<small>${esc(x.en)}</small></li>`).join('')}</ul>` : ''}
+          ${w.examples.length ? `<h4>Examples</h4><ul class="ex">${w.examples.map(x => `<li lang="pl">${App.wordInfo.html(x.pl)} ${x.src === 'ai' ? '<span class="badge">AI</span>' : ''} ${speakBtn(x.pl)}<small>${esc(x.en)}</small></li>`).join('')}</ul>` : ''}
           ${App.ai.automatic() ? '<button class="btn tiny" id="aiMore">+ 3 new AI sentences</button>' : ''}
           ${w.allMeanings && w.allMeanings.length > w.meanings.length ? `<h4>All dictionary meanings</h4><ol class="defs small">${w.allMeanings.map(m => `<li>${esc(m)}</li>`).join('')}</ol>` : ''}
           ${w.source === 'wiktionary' || w.wikt ? `<p class="credit">Source: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.lemma)}#Polish" target="_blank" rel="noopener">Wiktionary</a>, CC BY-SA 4.0</p>` : ''}

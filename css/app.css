@@ -325,3 +325,12 @@ small.en, .en { display: block; font-style: italic; margin-top: 4px; }
 .hist li.right .mk { color: var(--good); } .hist li.almost .mk { color: var(--almost); } .hist li.wrong .mk { color: var(--bad); }
 .hist li.wrong { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
 .histbox { margin: 18px 0; } .histbox summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+
+/* tap a word for its meaning */
+.tw { cursor: pointer; border-radius: 4px; -webkit-tap-highlight-color: transparent; text-decoration: underline dotted color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 3px; }
+.tw:hover, .tw.on { background: color-mix(in srgb, var(--red) 18%, transparent); }
+.tiphint { font-size: 13px; color: var(--muted); margin: -4px 0 8px; }
+.twpop { position: fixed; left: 50%; transform: translateX(-50%); width: min(92vw, 420px); z-index: 20; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.twpop p { margin: 4px 0; }
+.twpop .btn { margin-top: 6px; }
