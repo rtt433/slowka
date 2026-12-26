@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '2.0.7';
+  App.VERSION = '2.0.8';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
@@ -13,6 +13,23 @@
         more.forEach(([pl, en, h]) => { if (!have.has(pl)) { w.examples.push({ pl, en, hit: h, src: 'pack' }); hit = true; } });
       }
       if (hit) { w.updated = Date.now(); changed.push(w); }
+    }
+    // grammar cards follow the lesson text, so corrections reach cards you already have
+    const L = {};
+    (App.lessons?.list || []).forEach(l => l.items.forEach((it, i) => (L[l.id + ':' + i] = { l, it })));
+    for (const w of App.state.words || []) {
+      if (w.kind !== 'grammar' || !w.gramKey || !L[w.gramKey]) continue;
+      const [before, answers, after, hint, en, why] = L[w.gramKey].it, g = w.gram || {};
+      if (g.before !== before || g.after !== after || String(g.answers) !== String(answers.split('|')) || g.en !== en || g.why !== why || g.hint !== hint) {
+        w.gram = { ...g, before, after, answers: answers.split('|'), hint, en, why }; w.meanings = [hint];
+        w.updated = Date.now(); if (!changed.includes(w)) changed.push(w);
+      }
+    }
+    // 26 Dec 2026: Wiktionary examples from dialect/archaic senses ("On ta dzieci ni ma, chyba jedną córkę"):
+    // refresh words with Wiktionary examples once, with the new filter
+    for (const w of App.state.words || []) {
+      if (w.kind || w.dialectChecked || !(w.examples || []).some(e => !e.src)) continue;
+      w.dialectChecked = 1; w.enrich = true; if (!changed.includes(w)) changed.push(w);
     }
     // się verbs that came back from Wiktionary without a conjugation table: fetch again (once)
     for (const w of App.state.words || []) {
@@ -88,7 +105,7 @@
         lemma: e.lemma, pos: w.pos === 'Phrase' ? w.pos : e.pos, gender: e.gender, aspect: e.aspect, related: e.related, forms: e.forms,
         examples: [...own, ...e.examples.filter(x => !own.some(o => o.pl === x.pl))], allMeanings: e.meanings,
         source: strict ? 'pack' : 'wiktionary', pending: false, enrich: false, wikt: true,
-        meanings: w.meanings.length ? w.meanings : e.meanings.slice(0, 3)
+        meanings: (w.meanings.length && w.meanings.some(m => !(e.droppedMeanings || []).includes(m))) ? w.meanings.filter(m => !(e.droppedMeanings || []).includes(m)) : e.meanings.slice(0, 3)
       });
       await App.store.put(w); await App.reload();
       if (interactive) App.toast('Updated from Wiktionary');

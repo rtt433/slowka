@@ -15,14 +15,19 @@
     return r.json();
   }
 
+  const OLD_OR_DIALECT = /dialect|archaic|obsolete|dated|regional|Middle Polish|Old Polish|nonstandard|proscribed|Silesia|Podhale|Goral|Kashubian|Masovia|Masuria|Warmia|Kurpie|Kresy|Borderland|Lesser Poland|Greater Poland|Kraków|Poznań|Łódź|Lublin|Podlasie|Cieszyn|Spisz|Orawa|Kociewie|Chełmno|Kujawy|Lviv|Vilnius/i;
   const html = s => new DOMParser().parseFromString('<body>' + (s || '') + '</body>', 'text/html').body;
   const clean = s => String(s || '').replace(/\s+/g, ' ').replace(/\s+([,.;:)\]])/g, '$1').replace(/([(\[])\s+/g, '$1').trim();
 
   /* ---- REST definitions: meanings + examples ---- */
   function parseDefs(list) {
-    const meanings = [], examples = [], formOf = [];
+    const meanings = [], examples = [], formOf = [], dropped = [], droppedMeanings = [];
     for (const d of list || []) {
       const body = html(d.definition);
+      // senses labelled dialectal, archaic, regional, Middle Polish… are not what you want to learn:
+      // "chyba (dialectal) except" → "On ta dzieci ni ma, chyba jedną córkę."
+      const label = ((body.querySelector('.usage-label-sense') || {}).textContent || (clean(body.textContent).match(/^\(([^)]*)\)/) || [])[1] || '');
+      const odd = OLD_OR_DIALECT.test(label);
       const fo = body.querySelector('.form-of-definition');
       if (fo) {
         // "genitive plural of dom", or "inflection of obcy:" followed by sub-items without a link
@@ -33,6 +38,7 @@
       // sub-senses come as their own definitions too, so drop the nested list here
       body.querySelectorAll('ol,ul,dl,link,style,sup.reference').forEach(n => n.remove());
       const t = clean(body.textContent);
+      if (odd) { if (t) droppedMeanings.push(t, t.replace(/^\([^)]*\)\s*/, '')); (d.parsedExamples || []).forEach(ex => dropped.push(clean(html(ex.example).textContent))); continue; }
       if (t && !meanings.includes(t)) meanings.push(t);
       for (const ex of d.parsedExamples || []) {
         const e = html(ex.example);
@@ -41,7 +47,9 @@
         if (pl && !examples.some(x => x.pl === pl)) examples.push({ pl, hit, en: clean(html(ex.translation).textContent) });
       }
     }
-    return { meanings, examples: examples.slice(0, 8), formOf: formOf.find(f => f.lemma) || null, formOfAll: formOf };
+    // a word that ONLY has such senses keeps them (better than nothing), its examples still dropped
+    if (!meanings.length && droppedMeanings.length) meanings.push(...droppedMeanings.filter((m, i) => i % 2 === 0));
+    return { meanings, examples: examples.slice(0, 8), formOf: formOf.find(f => f.lemma) || null, formOfAll: formOf, droppedMeanings, droppedExamples: dropped };
   }
 
   /* ---- Rendered page: headword (gender/aspect/partners) + inflection table ---- */
@@ -133,14 +141,14 @@
         const d = parseDefs(rest && rest.definitions);
         return {
           pos: b.pos, lemma: b.lemma || title, gender: b.gender, aspect: b.aspect, related: b.related,
-          forms: b.forms, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll,
+          forms: b.forms, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, droppedMeanings: d.droppedMeanings,
           meanings: d.meanings.length ? d.meanings : (d.formOf ? [] : b.fallbackDefs)
         };
       });
     } else {
       entries = restPl.map(r => {
         const d = parseDefs(r.definitions);
-        return { pos: r.partOfSpeech, lemma: title, gender: '', aspect: '', related: {}, forms: {}, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, meanings: d.meanings };
+        return { pos: r.partOfSpeech, lemma: title, gender: '', aspect: '', related: {}, forms: {}, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, meanings: d.meanings, droppedMeanings: d.droppedMeanings };
       });
     }
     // an entry that is only "first-person singular of X" counts as form-of

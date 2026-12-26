@@ -146,7 +146,12 @@
   App.packs = { list: PACKS, total: PACKS.reduce((n, p) => n + p.items.length, 0) };
   /* Dec 2026: verb sentences rewritten to use real conjugated forms instead of the infinitive.
      Old sentence → [new sentence, translation, form used]; words added earlier are updated on start. */
-  App.packs.sentenceUpdates = {
+  App.packs.sentenceUpdates = {  // 26 Dec 2026: 5 sentences that were unnatural (checked all 1,162)
+    "Taki scenariusz jest mało możliwy.": ["Czy możliwy jest wcześniejszy termin?", "Is an earlier date possible?", "możliwy"],
+    "Przez mgłę wszystkie loty są spóźnione.": ["Przez korki obie koleżanki są spóźnione.", "Because of the traffic, both colleagues are late.", "spóźnione"],
+    "Najadłem się za bardzo.": ["Ale się najadłem!", "I'm so full!", "najadłem"],
+    "Zobaczymy, jak się okaże.": ["Jutro się okaże, kto miał rację.", "Tomorrow we'll see who was right.", "okaże"],
+    "Problem jest z silnikiem.": ["Jest problem z silnikiem.", "There's a problem with the engine.", "silnikiem"],
     "Muszę odebrać paczkę z paczkomatu.": [
     "Jutro odbiorę paczkę z paczkomatu.",
     "Tomorrow I'll pick up the parcel from the parcel locker.",

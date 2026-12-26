@@ -51,7 +51,7 @@
           ['Bilety są ważne przez godzinę.', 'The tickets are valid for an hour.', 'ważne']]],
         ['możliwy', 'Adjective', 'possible', 'Czy to jest możliwe?', 'Is that possible?', 'możliwe', [
           ['Możliwa jest zmiana terminu.', 'A change of date is possible.', 'Możliwa'],
-          ['Taki scenariusz jest mało możliwy.', 'That scenario is not very likely.', 'możliwy'],
+          ['Czy możliwy jest wcześniejszy termin?', 'Is an earlier date possible?', 'możliwy'],
           ['Wszystkie opcje są możliwe.', 'All the options are possible.', 'możliwe']]],
         ['konieczny', 'Adjective', 'necessary, essential', 'Konieczna jest wizyta u lekarza.', 'A visit to the doctor is necessary.', 'Konieczna', [
           ['Czy to jest naprawdę konieczne?', 'Is that really necessary?', 'konieczne'],
@@ -86,7 +86,7 @@
           ['Mleko jest zepsute.', 'The milk has gone off.', 'zepsute']]],
         ['spóźniony', 'Adjective', 'late, delayed', 'Pociąg jest spóźniony o dwadzieścia minut.', 'The train is twenty minutes late.', 'spóźniony', [
           ['Przepraszam, jestem spóźniona.', "Sorry, I'm late. (woman)", 'spóźniona'],
-          ['Przez mgłę wszystkie loty są spóźnione.', 'Because of the fog all flights are delayed.', 'spóźnione']]],
+          ['Przez korki obie koleżanki są spóźnione.', 'Because of the traffic, both colleagues are late.', 'spóźnione']]],
         ['wymagany', 'Adjective', 'required', 'Wymagana jest znajomość języka angielskiego.', 'Knowledge of English is required.', 'Wymagana', [
           ['Czy wymagany jest paszport?', 'Is a passport required?', 'wymagany'],
           ['Wymagane są dwa dokumenty ze zdjęciem.', 'Two documents with a photo are required.', 'Wymagane']]],

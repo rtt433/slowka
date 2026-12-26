@@ -144,7 +144,7 @@
         'Locative: w, na (where?), o (talk about), po (after), przy.'
       ],
       items: [
-        ['Lekarz słucha ', 'płuc', '.', 'płuca · słuchać + ?', 'The doctor listens to the lungs.', 'słuchać + genitive: płuca → płuc.'],
+        ['Lubię słuchać ', 'muzyki', ' klasycznej.', 'muzyka · słuchać + ?', 'I like listening to classical music.', 'słuchać + genitive: muzyka → muzyki.'],
         ['Marek boi się ', 'gorączki', '.', 'gorączka · bać się + ?', 'Marek is afraid of a fever.', 'bać się + genitive.'],
         ['Szukam ', 'portfela', '.', 'portfel · szukać + ?', "I'm looking for my wallet.", 'szukać + genitive.'],
         ['Nie mam ', 'dowodu osobistego', '.', 'dowód osobisty · negation', "I don't have my ID card.", 'Negation → genitive: dowód osobisty → dowodu osobistego.'],
