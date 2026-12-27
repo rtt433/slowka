@@ -101,7 +101,10 @@
     const k = key(token), low = token.toLowerCase();
     for (const w of App.state.words || []) {
       if (w.kind || w.pending) continue;
-      if (key(w.lemma) === k) return { word: token, lemma: w.lemma, meaning: App.exercises.gloss(w), form: '', mine: true, wid: w.id };
+      if (key(w.lemma) === k) {
+        const tags = Object.keys(w.forms || {}).length ? App.grammar.tagsOf(w, low) : [];
+        return { word: token, lemma: w.lemma, meaning: App.exercises.gloss(w), form: tags.slice(0, 2).map(App.grammar.tagLabel).join(' or '), mine: true, wid: w.id };
+      }
       for (const [tag, fs] of Object.entries(w.forms || {})) {
         if (fs.some(f => key(f) === k)) {
           const tags = App.grammar.tagsOf(w, low);

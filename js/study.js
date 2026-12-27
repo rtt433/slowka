@@ -293,7 +293,8 @@
     $('#reveal').addEventListener('click', () => {
       frame(`<p class="kicker center">Compare with what you said</p>
         <p class="sub center">${esc(ex.en)}</p>
-        <p class="sentence" lang="pl">${esc(ex.before)}<b>${esc(ex.answers[0])}</b>${esc(ex.after)}</p>
+        <p class="sentence" lang="pl">${App.wordInfo.html(ex.before)}<b>${App.wordInfo.html(ex.answers[0])}</b>${App.wordInfo.html(ex.after)}</p>
+        ${localStorage.getItem('slowka.twTapped') ? '' : '<p class="tiphint center">Tap any word to see what it means.</p>'}
         ${App.explain.html(ex, w, '') ? `<p class="sub">${App.explain.html(ex, w, '')}</p>` : ''}
         <div class="center"><button class="btn play" id="again" type="button">${playIcon} Listen and repeat</button></div>
         <div class="row two"><button class="btn big bad" id="no">Not quite</button><button class="btn big good" id="yes">I said it right</button></div>`);
