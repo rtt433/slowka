@@ -141,6 +141,7 @@
         ['awans', 'Noun', 'promotion', 'Dostała awans na kierowniczkę.', 'She got promoted to manager.', 'awans'],
         ['kierownik', 'Noun', 'manager, head (of a team)', 'Kierownik działu jest na urlopie.', 'The head of department is on leave.', 'Kierownik'],
         ['dział', 'Noun', 'department, section', 'Pracuję w dziale technicznym.', 'I work in the technical department.', 'dziale'],
+        ['biuro', 'Noun', 'office (a workplace with desks)', 'Nasze biuro jest na trzecim piętrze.', 'Our office is on the third floor.', 'biuro'],
         ['załącznik', 'Noun', 'attachment, appendix', 'Przesyłam dokument w załączniku.', "I'm sending the document as an attachment.", 'załączniku'],
         ['w nawiązaniu do', 'Phrase', 'further to, with reference to (formal)', 'W nawiązaniu do naszej rozmowy przesyłam ofertę.', 'Further to our conversation, I am sending the offer.', 'W nawiązaniu do'],
         ['uprzejmie', 'Adverb', 'kindly (formal requests)', 'Uprzejmie proszę o odpowiedź.', 'I kindly request a reply.', 'Uprzejmie'],

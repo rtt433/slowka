@@ -29,6 +29,11 @@
       ['Wczoraj rozmawiałem z szefem o urlopie.', 'Yesterday I talked to my boss about my holiday.', 'rozmawiałem|rozmawiałam', 'rozmawiać', 'rozmawiać z kimś = have a conversation with someone.'],
       ['Mówisz po polsku?', 'Do you speak Polish?', 'Mówisz', 'mówić', 'mówić po polsku = speak a language; mówić = say/speak.'],
       ['On zawsze mówi prawdę.', 'He always tells the truth.', 'mówi', 'mówić', 'mówić prawdę = tell the truth (one person speaking).']]],
+    [['urząd', 'biuro'], [
+      ['W urzędzie miasta złożyłem wniosek o dowód.', 'At the city hall I applied for an ID card.', 'urzędzie', 'urząd', 'urząd = a government/public office: city hall, tax office (urząd skarbowy), registry office.'],
+      ['Pracuję w biurze na trzecim piętrze.', 'I work in an office on the third floor.', 'biurze', 'biuro', 'biuro = an ordinary office, the place where people work at desks (also: a travel agency, biuro podróży).'],
+      ['Muszę zapłacić podatek w urzędzie skarbowym.', 'I have to pay the tax at the tax office.', 'urzędzie', 'urząd', 'Anything official from the state → urząd.'],
+      ['Szef jest jeszcze w biurze.', 'The boss is still at the office.', 'biurze', 'biuro', 'Your workplace → biuro.']]],
     [['słuchać', 'słyszeć'], [
       ['W samochodzie słucham muzyki.', 'In the car I listen to music.', 'słucham', 'słuchać', 'słuchać + genitive = listen to (on purpose).'],
       ['Słyszysz ten hałas?', 'Do you hear that noise?', 'Słyszysz', 'słyszeć', 'słyszeć = hear (sound reaches you).']]],

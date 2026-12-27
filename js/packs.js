@@ -67,7 +67,7 @@
         ['sąsiad', 'Noun', 'neighbour', 'Mój sąsiad jest bardzo głośny.', 'My neighbour is very loud.', 'sąsiad'],
         ['śmieci', 'Noun', 'rubbish, trash', 'Trzeba segregować śmieci.', 'You have to sort your rubbish.', 'śmieci'],
         ['awaria', 'Noun', 'breakdown, failure, outage', 'Mamy awarię prądu.', 'We have a power cut.', 'awarię'],
-        ['urząd', 'Noun', '(public) office', 'Muszę iść do urzędu.', 'I have to go to the office (city hall).', 'urzędu'],
+        ['urząd', 'Noun', 'government office (city hall, tax office)', 'Muszę iść do urzędu.', 'I have to go to the city hall (government office).', 'urzędu'],
         ['sprawa', 'Noun', 'matter, issue, errand', 'Mam do pana sprawę.', "I'd like to ask you about something.", 'sprawę'],
         ['załatwić', 'Verb', 'to sort out, get (something) done', 'Jutro załatwię kilka spraw w banku.', "Tomorrow I'll sort out a few things at the bank.", 'załatwię'],
         ['wniosek', 'Noun', 'application (form); conclusion', 'Trzeba złożyć wniosek online.', 'You have to submit the application online.', 'wniosek'],
@@ -146,7 +146,12 @@
   App.packs = { list: PACKS, total: PACKS.reduce((n, p) => n + p.items.length, 0) };
   /* Dec 2026: verb sentences rewritten to use real conjugated forms instead of the infinitive.
      Old sentence → [new sentence, translation, form used]; words added earlier are updated on start. */
-  App.packs.sentenceUpdates = {  // 26 Dec 2026: 5 sentences that were unnatural (checked all 1,162)
+  /* 27 Dec 2026: meanings made clearer. word → [old meaning, new meaning]; words added earlier are updated on start. */
+  App.packs.meaningUpdates = {
+    'urząd': ['(public) office', 'government office (city hall, tax office)']
+  };
+  App.packs.sentenceUpdates = {
+    "Muszę iść do urzędu.": ["Muszę iść do urzędu.", "I have to go to the city hall (government office).", "urzędu"],  // 26 Dec 2026: 5 sentences that were unnatural (checked all 1,162)
     "Taki scenariusz jest mało możliwy.": ["Czy możliwy jest wcześniejszy termin?", "Is an earlier date possible?", "możliwy"],
     "Przez mgłę wszystkie loty są spóźnione.": ["Przez korki obie koleżanki są spóźnione.", "Because of the traffic, both colleagues are late.", "spóźnione"],
     "Najadłem się za bardzo.": ["Ale się najadłem!", "I'm so full!", "najadłem"],

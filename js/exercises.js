@@ -8,7 +8,7 @@
   function gloss(w) {
     const m = (w.meanings && w.meanings[0]) || '';
     // keep clarifications like "change (money back)", drop labels like "(transitive)" at the start and [wiki notes]
-    let s = m.replace(/\[[^\]]*\]/g, '').replace(/^\s*(\([^)]*\)\s*)+/, '').replace(/\s+/g, ' ').trim() || m;
+    let s = m.replace(/\[[^\]]*\]/g, '').replace(/^\s*\((?:(?:in)?transitive|colloquial|informal|formal|figurative(?:ly)?|literal(?:ly)?|reflexive|(?:im)?perfective|rare|dated|chiefly[^)]*|intransitive, reflexive|with się)\)\s*/i, '').replace(/\s+/g, ' ').trim() || m;
     if (s.length > 70) s = s.slice(0, 67).replace(/[\s,;]+\S*$/, '') + '…';
     return s;
   }

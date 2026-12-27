@@ -108,6 +108,8 @@
     'odbywać się': [['Koncert odbywa się w parku.', 'The concert takes place in the park.', 'odbywa'], ['Spotkania odbywały się co tydzień.', 'The meetings took place every week.', 'odbywały']],
     'wspominać': [['Wspominaliśmy stare czasy.', 'We reminisced about the old days.', 'Wspominaliśmy'], ['Nie wspominaj o tym szefowi.', "Don't mention it to the boss.", 'wspominaj']],
     'wprowadzić': [['Wprowadzimy zmiany od stycznia.', "We'll introduce changes from January.", 'Wprowadzimy'], ['Wprowadź kod PIN.', 'Enter your PIN.', 'Wprowadź']],
+    'biuro': [['Pracuję w biurze w centrum miasta.', 'I work in an office in the city centre.', 'biurze'], ['Wyszedłem z biura o piątej.', 'I left the office at five.', 'biura']],
+    'urząd': [['W urzędzie skarbowym zawsze są kolejki.', 'There are always queues at the tax office.', 'urzędzie']],
     'dowiedzieć się': [['Jak się dowiedziałeś?', 'How did you find out?', 'dowiedziałeś'], ['Dowiem się i dam ci znać.', "I'll find out and let you know.", 'Dowiem']],
     'wyjaśnić': [['Wyjaśnij mi to jeszcze raz.', 'Explain it to me once more.', 'Wyjaśnij'], ['Zaraz wszystko wyjaśnię.', "I'll explain everything in a moment.", 'wyjaśnię']],
 
