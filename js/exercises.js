@@ -170,7 +170,7 @@
         const topics = work ? ['your work', 'the institute', 'your team', 'a problem at work', 'your week at work']
           : ['your home', 'yesterday', 'your weekend plans', 'your family', 'shopping', 'your Polish lessons', 'Warsaw', 'your work', 'travelling', 'something that annoys you'];
         const forms = G.isVerb(w) ? ['in the past tense', 'as a question', 'with nie', 'about the future', 'as a command or request', 'with ja (about yourself)']
-          : G.isNoun(w) ? ['with a preposition (w, na, do, z, o…)', 'in the plural', 'after nie ma (genitive)', 'as the object of a verb (mam, widzę, potrzebuję…)']
+          : G.isNoun(w) ? ['with a preposition (w, na, do, z, o…)', ...(pluralOnly(w) ? [] : ['in the plural']), 'after nie ma (genitive)', 'as the object of a verb (mam, widzę, potrzebuję…)']
           : G.isAdj(w) ? ['describing something feminine', 'describing people (plural)', 'comparing two things', 'with bardzo or za']
           : [];
         return { type: 'make', word: w, topic: pick(topics), target: forms.length && Math.random() < 0.6 ? pick(forms) : '' };
@@ -213,6 +213,14 @@
     ['cloze', 'drill', 'type', 'speak', 'listen', 'choose', 'mixup'],               // 4
     ['cloze', 'drill', 'type', 'speak', 'make']                          // 5 mastered
   ];
+
+  /* nouns that only exist in the plural (drobne, drzwi, okulary…): no "try it in the plural" */
+  const PLURAL_ONLY = /^(drobne|resztki|imieniny|urodziny|nadgodziny|drzwi|okulary|spodnie|nożyczki|wakacje|ferie|pieniądze|zeznania|dreszcze|życzenia|gratulacje|kondolencje|punkty karne|badania nieniszczące|ćwiczenia|plecy|usta|skrzypce|sanki|chrzciny|imiona|warunki)$/;
+  function pluralOnly(w) {
+    if (PLURAL_ONLY.test(w.lemma)) return true;
+    const tags = Object.keys(w.forms || {});
+    return tags.length > 3 && !tags.some(t => t.split('|').includes('s'));
+  }
 
   /* which word of your sentence is this word (in any form)? "" if none */
   function findUse(w, sentence) {

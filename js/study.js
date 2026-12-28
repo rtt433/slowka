@@ -294,7 +294,7 @@
       <p class="center">Write a sentence with <b lang="pl">${esc(w.lemma)}</b> about <b>${esc(ex.topic)}</b>.</p>
       ${ex.target ? `<p class="sub center">Try it ${esc(ex.target)}.</p>` : ''}
       <form id="makeF" autocomplete="off">
-        <textarea id="mine" lang="pl" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="Twoje zdanie…"></textarea>
+        <textarea id="mine" lang="pl" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="Twoje zdanie…">${esc(ex.draft || '')}</textarea>
         ${App.views.letters('mine')}
         <div class="row two"><button type="button" class="btn" id="mkHelp">Show examples first</button><button class="btn primary" type="submit">Done</button></div>
       </form>
@@ -322,15 +322,21 @@
         } else spellOk = false;
       }
       ta.readOnly = true; ta.value = text; $('#makeF .row')?.remove();
+      const issues = App.sentenceCheck ? App.sentenceCheck.check(text) : [], parts = App.sentenceCheck ? App.sentenceCheck.breakdown(text) : [];
       $('#mkOut').innerHTML = `<div class="feedback">
         <p lang="pl"><b>${esc(text)}</b> ${App.views.speakBtn(text)}</p>
         ${text !== mine ? `<p class="sub">Spelling fixed: <b lang="pl">${esc(used)}</b></p>` : ''}
         <p class="sub">${used ? `✓ You used <b lang="pl">${esc(w.lemma)}</b>${used.toLowerCase() !== w.lemma.toLowerCase() ? ` (as <b lang="pl">${esc(used)}</b>)` : ''}.` : `I couldn't find <b lang="pl">${esc(w.lemma)}</b> in your sentence. Did you use it?`}</p>
+        ${issues.length ? `<div class="mkissues"><p><b>Check these (${issues.length}):</b></p>${issues.map(x => `<p><s lang="pl">${esc(x.bad)}</s> → <b lang="pl">${esc(x.fix)}</b><br><small>${esc(x.why)}</small></p>`).join('')}</div>`
+          : `<p class="sub">✓ No common mistakes found. (The app checks a list of typical mistakes, not everything.)</p>`}
+        ${parts.length ? `<details class="mkparts"><summary>Word by word</summary>${parts.map(p => `<p><b lang="pl">${esc(p.word)}</b>${p.info.lemma.toLowerCase() !== p.word.toLowerCase() ? ` → <span lang="pl">${esc(p.info.lemma)}</span>` : ''}${p.info.form ? ` · <span class="sub">${esc(p.info.form)}</span>` : ''} <small class="sub">${esc(p.info.meaning || '')}</small></p>`).join('')}</details>` : ''}
         <p class="sub">Compare with the examples: same kind of words around it? Right ending? Listen to yours.</p>
         ${exHtml()}
-        <div class="row two"><button class="btn big bad" id="mkNo">Not sure</button><button class="btn big good" id="mkYes">${used && spellOk ? 'Looks right, save it' : 'Looks right'}</button></div>
+        <button class="btn" id="mkEdit" type="button">Edit my sentence</button>
+        <div class="row two"><button class="btn big bad" id="mkNo">Not sure</button><button class="btn big good" id="mkYes">${used && spellOk ? (issues.length ? 'Save anyway' : 'Looks right, save it') : 'Looks right'}</button></div>
         <p class="sub">${used && spellOk ? 'Saved sentences come back in your fill-in exercises.' : "This one won't be saved for fill-ins."}</p></div>`;
       bindSay();
+      $('#mkEdit').addEventListener('click', () => { ex.draft = text; S.current.warned = false; renderMake(ex, w); }); // fix it and check again
       S.current.typed = text; S.current.fb = { expected: '', sentence: text, en: '' };
       const done = async ok => {
         const latest = (await App.store.get(w.id)) || w;
