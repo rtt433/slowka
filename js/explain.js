@@ -78,42 +78,72 @@
   add('z ze', p => C(['ins', 'gen'], `<b lang="pl">${p}</b> + instrumental = with (z kolegą); + genitive = from / out of (z Polski).`));
   add('nad pod przed za między', p => C(['ins', 'acc'], `<b lang="pl">${p}</b> + instrumental = where? (position); + accusative = where to? (movement)${p === 'za' ? ', or “for” (dziękuję za pomoc)' : ''}.`));
 
-  const VERBS = [
-    [/^(po)?szuka/, 'szukać', 'gen'], [/^potrzeb/, 'potrzebować', 'gen'], [/^(po)?słucha/, 'słuchać', 'gen'],
-    [/^(używa|uży[łl])/, 'używać', 'gen'], [/^(boj|boi|bał|bać)/, 'bać się', 'gen'], [/^(na)?ucz/, 'uczyć (się)', 'gen'],
-    [/^życz/, 'życzyć', 'gen'], [/^unika/, 'unikać', 'gen'], [/^spodziewa/, 'spodziewać się', 'gen'], [/^dotycz/, 'dotyczyć', 'gen'],
-    [/^(pomaga|pomóc|pomog|pomoż|pomóż)/, 'pomagać / pomóc', 'dat'], [/^(po)?dziękuj/, 'dziękować', 'dat'], [/^(za)?ufa/, 'ufać', 'dat'],
-    [/^interesuj/, 'interesować się', 'ins'], [/^zajm/, 'zajmować się', 'ins'], [/^opiekuj/, 'opiekować się', 'ins'],
-    // common verbs whose object is in the accusative (with "nie" it becomes genitive: checked first by the answer's own case)
-    [/^(mam|masz|ma|mamy|macie|mają|miał\p{L}*|mieć)$/u, 'mieć', 'acc'], [/^(po)?pros(zę|isz|i|imy|icie|zą|ił\p{L}*)$/u, 'poprosić', 'acc'],
-    [/^(kupi|kupuj|kup$)/, 'kupić / kupować', 'acc'], [/^(widz|widzi|widzia|zobacz)/, 'widzieć / zobaczyć', 'acc'], [/^(znam|znasz|zna|znamy|znacie|znają|znał\p{L}*)$/u, 'znać', 'acc'],
-    [/^(lubi|lubię|polub)/, 'lubić', 'acc'], [/^(chcę|chcesz|chce|chcemy|chcecie|chcą|chciał\p{L}*)$/u, 'chcieć', 'acc'], [/^(za)?mów(i|ię|ił)/, 'zamówić', 'acc'],
-    [/^(wezmę|weź|wziął|wzięł|biorę|bierz|brał)/, 'wziąć / brać', 'acc'], [/^(do)?sta(ł|ję|niesz|nę|niemy)/, 'dostać', 'acc'],
-    [/^(wysła|wyśl)/, 'wysłać', 'acc'], [/^(odebra|odbior|odbier)/, 'odebrać', 'acc'], [/^(wypełni|wypełn)/, 'wypełnić', 'acc'],
-    [/^(podpis[auzy]|podpisz)/, 'podpisać', 'acc'], [/^(napraw)/, 'naprawić', 'acc'], [/^(wymieni|wymień)/, 'wymienić', 'acc'], [/^(sprawdz|sprawdź)/, 'sprawdzić', 'acc'],
-    [/^(czyta|przeczyta)/, 'czytać', 'acc'], [/^(oglądam|ogląda|obejrz)/, 'oglądać', 'acc'], [/^(zgubi|zgub)/, 'zgubić', 'acc'], [/^(znalaz|znajd|znalez)/, 'znaleźć', 'acc']
+  const VERBS = [ // real verb forms only (not potrzebne, życzenia, słuchawki, boisko, zaufanie, do widzenia, zamówienie, sprawdzian, zguba…)
+    [/^(po)?szuk(am|asz|a|amy|acie|ają|ał\p{L}*|ać|aj|ajcie)$/u, 'szukać', 'gen'], [/^potrzeb(uję|ujesz|uje|ujemy|ujecie|ują|ował\p{L}*|ować)$/u, 'potrzebować', 'gen'],
+    [/^(po)?słuch(am|asz|a|amy|acie|ają|ał\p{L}*|ać|aj|ajcie)$/u, 'słuchać', 'gen'],
+    [/^uży(wam|wasz|wa|wamy|wacie|wają|wał\p{L}*|wać|ł\p{L}*|ć|j)$/u, 'używać', 'gen'], [/^(boję|boisz|boi|boimy|boicie|boją|bał\p{L}*|bać|bój)$/u, 'bać się', 'gen'],
+    [/^(na)?ucz(ę|ysz|y|ymy|ycie|ą|ył\p{L}*|yć)$/u, 'uczyć (się)', 'gen'],
+    [/^życz(ę|ysz|y|ymy|ycie|ą|ył\p{L}*|yć)$/u, 'życzyć', 'gen'], [/^unika(m|sz|my|cie|ją|ł\p{L}*|ć|j)?$/u, 'unikać', 'gen'], [/^spodziewa(m|sz|my|cie|ją|ł\p{L}*|ć|j)?$/u, 'spodziewać się', 'gen'],
+    [/^dotycz(y|ą|ył\p{L}*|yć)$/u, 'dotyczyć', 'gen'],
+    [/^(pomaga(m|sz|my|cie|ją|ł\p{L}*|ć|j)?|pomóc|pomogę|pomoże\p{L}*|pomogą|pomógł|pomogł\p{L}*|pomóż\p{L}*)$/u, 'pomagać / pomóc', 'dat'],
+    [/^(po)?dziękuj(ę|esz|e|emy|ecie|ą)$|^(po)?dziękował\p{L}*$|^(po)?dziękować$/u, 'dziękować', 'dat'], [/^(za)?ufa(m|sz|my|cie|ją|ł\p{L}*|ć|j)?$/u, 'ufać', 'dat'],
+    [/^interesuj(ę|esz|e|emy|ecie|ą)$/u, 'interesować się', 'ins'], [/^zajm(uję|ujesz|uje|ujemy|ujecie|ują|ował\p{L}*|ować)$/u, 'zajmować się', 'ins'],
+    [/^opiekuj(ę|esz|e|emy|ecie|ą)$/u, 'opiekować się', 'ins'],
+    // common verbs whose object is in the accusative (after "nie" it becomes genitive: see clue)
+    [/^(mam|masz|ma|mamy|macie|mają|miał\p{L}*|mieć|miej)$/u, 'mieć', 'acc'], [/^(po)?pros(zę|isz|i|imy|icie|zą|ił\p{L}*)$/u, 'poprosić', 'acc'],
+    [/^(kupi(ć|ę|sz|my|cie|ą|ł\p{L}*)?|kupuj\p{L}*|kupował\p{L}*|kup|kupmy|kupcie)$/u, 'kupić / kupować', 'acc'],
+    [/^(widzę|widzisz|widzi|widzimy|widzicie|widzą|widział\p{L}*|widzieć|zobacz(ę|ysz|y|ymy|ycie|ą|ył\p{L}*|yć)?)$/u, 'widzieć / zobaczyć', 'acc'],
+    [/^(znam|znasz|zna|znamy|znacie|znają|znał\p{L}*)$/u, 'znać', 'acc'],
+    [/^(lubi(ę|sz|my|cie|ą|ł\p{L}*|ć)?|polubi\p{L}*)$/u, 'lubić', 'acc'], [/^(chcę|chcesz|chce|chcemy|chcecie|chcą|chciał\p{L}*)$/u, 'chcieć', 'acc'],
+    [/^zamów(ię|isz|i|imy|icie|ią|ił\p{L}*|ić|my|cie)?$/u, 'zamówić', 'acc'],
+    [/^(wezmę|weźmiesz|weźmie|weźmiemy|weźmiecie|wezmą|weź|weźmy|weźcie|wziął|wzięł\p{L}*|wziąć|biorę|bierzesz|bierze|bierzemy|bierzecie|biorą|brał\p{L}*|brać|bierz)$/u, 'wziąć / brać', 'acc'],
+    [/^dosta(ł\p{L}*|ję|jesz|je|jemy|jecie|ją|ć|nę|niesz|nie|niemy|niecie|ną)$/u, 'dostać', 'acc'],
+    [/^(wysła(ć|ł\p{L}*|łem|łam)|wyśl(ę|esz|e|emy|ecie|ą|ij|ijcie))$/u, 'wysłać', 'acc'],
+    [/^(odebra(ć|ł\p{L}*)|odbior(ę|ą)|odbierz\p{L}*|odbiera\p{L}*)$/u, 'odebrać', 'acc'], [/^(wypełni(ć|ę|sz|my|cie|ą|ł\p{L}*)?|wypełnij\p{L}*)$/u, 'wypełnić', 'acc'],
+    [/^podpis(ać|ał\p{L}*|z|ze|zesz|zemy|zecie|zą|zcie|uj\p{L}*|ywa\p{L}*)$/u, 'podpisać', 'acc'],
+    [/^napraw(ić|ię|isz|i|imy|icie|ią|ił\p{L}*|ia(m|sz|my|cie|ją|ł\p{L}*|ć)?)$/u, 'naprawić', 'acc'],
+    [/^(wymieni(ć|ę|sz|my|cie|ą|ł\p{L}*)?|wymień\p{L}*)$/u, 'wymienić', 'acc'],
+    [/^sprawd(zić|zę|zisz|zi|zimy|zicie|zą|ził\p{L}*|zam|zasz|za|zamy|zacie|zają|zał\p{L}*|zać|ź|źmy|źcie)$/u, 'sprawdzić', 'acc'],
+    [/^(prze)?czyta(m|sz|my|cie|ją|ł\p{L}*|ć|j)?$/u, 'czytać', 'acc'], [/^(oglądam|oglądasz|ogląda|oglądamy|oglądacie|oglądają|oglądał\p{L}*|oglądać|obejrz\p{L}*)$/u, 'oglądać', 'acc'],
+    [/^(zgubi(ć|ę|sz|my|cie|ą|ł\p{L}*)?|zgub)$/u, 'zgubić', 'acc'], [/^(znalaz\p{L}*|znajd(ę|ziesz|zie|ziemy|ziecie|ą|ź)|znaleźć)$/u, 'znaleźć', 'acc']
   ];
 
+  /* Only the word right before the gap decides its case. We look further back only past words that describe
+     the noun (na *lewym* skrzydle, Jakie ma *pani* objawy). Anything else (jest, poziom, minut…) stops the search:
+     "Pod samolotem jest wyciek" → wyciek is the subject, not "pod + accusative".
+     With an unknown form (answerCases empty) only a one-case preposition right before the gap counts. */
+  const QUANT = /^(dużo|mało|wiele|więcej|mniej|najwięcej|kilka|kilku|kilkanaście|parę|sporo|trochę|ile|tyle|pełno|brak|coś|nic|niczego|pięć|sześć|siedem|osiem|dziewięć|dziesięć|\p{L}+naście|\p{L}+dzieści|\p{L}+set|sto|tysiąc|tysięcy|milion\p{L}*)$/u;
+  const BYC = /^(jest|są|jestem|jesteś|jesteśmy|jesteście|był\p{L}*|będ\p{L}*|bądź)$/u;
+  const MODIFIER = w => !BYC.test(w) && !RULES[w] && w !== 'nie' && (w === 'się' ||
+    /^(ten|ta|to|te|tego|tej|temu|tym|tę|tych|tymi|tamt\p{L}*|mój|moj\p{L}*|twój|twoj\p{L}*|nasz\p{L}*|wasz\p{L}*|swój|swoj\p{L}*|jego|jej|ich|pana|pani|państwa|każd\p{L}*|żadn\p{L}*|cał\p{L}*|inn\p{L}*|oba|obie|obu|dwa|dwie|dwóch|trzy|cztery)$/u.test(w)
+      || /(ego|emu|ej|ym|im|ych|ich|ymi|imi|owy|owa|owe|ny|na|ne|ni|ty|ta|te|ci|wy|wa|we)$/u.test(w));
   function clue(before, answerCases) {
-    const words = norm(before).split(/[^\p{L}]+/u).filter(Boolean).slice(-3).reverse();
+    const words = norm(before).split(/[^\p{L}]+/u).filter(Boolean).slice(-4).reverse();
+    if (!answerCases.length) { // unknown form: only a one-case preposition right before the gap is safe
+      const r = words.length && RULES[words[0]];
+      return r && r.cases.length === 1 ? r : null;
+    }
     for (let i = 0; i < words.length; i++) {
       const x = words[i];
+      if (QUANT.test(x)) return answerCases.includes('gen')
+        ? { cases: ['gen'], why: `After an amount word (<b lang="pl">${x}</b>), the noun goes into the genitive (dopełniacz): dużo pracy, pięć minut, coś ciekawego.` } : null;
       const r = RULES[x];
       if (r) {
-        const fit = r.cases.filter(c => !answerCases.length || answerCases.includes(c));
+        const fit = r.cases.filter(c => answerCases.includes(c));
         if (fit.length) return { cases: fit, why: r.why };
+        if (i === 0) return null;
+        continue; // "Mam do pana ___": do belongs to pana; keep looking (mam)
       }
-      if (x === 'nie' && (!answerCases.length || answerCases.includes('gen')))
-        return { cases: ['gen'], why: 'After a negative (<b lang="pl">nie</b> …), the object goes into the genitive (dopełniacz).' };
+      if (x === 'nie') return answerCases.includes('gen')
+        ? { cases: ['gen'], why: 'After a negative (<b lang="pl">nie</b> …), the object goes into the genitive (dopełniacz).' } : null;
       const v = VERBS.find(([re]) => re.test(x));
-      // "Nie mam ___": with nie, an accusative object becomes genitive (Mam drobne → Nie mam drobnych)
-      if (v && v[2] === 'acc' && words[i + 1] === 'nie') {
-        if (!answerCases.length || answerCases.includes('gen'))
-          return { cases: ['gen'], why: `After <b lang="pl">nie ${x}</b>, the object goes into the genitive (dopełniacz), not the accusative: <i lang="pl">Mam drobne → Nie mam drobnych.</i>` };
-        continue;
+      if (v) {
+        if (v[2] === 'acc' && words[i + 1] === 'nie') // "Nie mam ___": with nie the accusative object becomes genitive
+          return answerCases.includes('gen')
+            ? { cases: ['gen'], why: `After <b lang="pl">nie ${x}</b>, the object goes into the genitive (dopełniacz), not the accusative: <i lang="pl">Mam drobne → Nie mam drobnych.</i>` } : null;
+        return answerCases.includes(v[2]) ? { cases: [v[2]], why: `<b lang="pl">${v[1]}</b> takes the ${CASE[v[2]].en} (${CASE[v[2]].pl}).` } : null;
       }
-      if (v && (!answerCases.length || answerCases.includes(v[2])))
-        return { cases: [v[2]], why: `<b lang="pl">${v[1]}</b> takes the ${CASE[v[2]].en} (${CASE[v[2]].pl}).` };
+      if (!MODIFIER(x)) return null; // jest, poziom, minut…: the gap word doesn't depend on anything further back
     }
     return null;
   }
@@ -150,7 +180,9 @@
     const isVerb = App.grammar.isVerb(w);
     let tags = ex.tag ? [ex.tag] : tagsFor(w, expected);
     const answerCases = [...new Set(tags.map(t => parse(t).c).filter(Boolean))];
-    const cl = !isVerb && ex.before != null ? clue(ex.before, answerCases) : null;
+    // only words that change their case get a case explanation (not jednak, zwłaszcza, dać znać…)
+    const declines = App.grammar.isNoun(w) || App.grammar.isAdj(w) || /pronoun|numeral|determiner/i.test(w.pos || '');
+    const cl = !isVerb && declines && ex.before != null ? clue(ex.before, answerCases) : null;
     if (cl && tags.length) tags = tags.filter(t => cl.cases.includes(parse(t).c));
     const lines = [];
     const what = describe(w, tags);

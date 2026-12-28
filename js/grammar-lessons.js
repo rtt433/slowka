@@ -178,7 +178,7 @@
         ['Urodziłem się ', 'piątego', ' marca.', '5 · when?', 'I was born on 5 March.', 'When? → genitive: piątego.'],
         ['', 'We', ' wtorek pojechaliśmy do Gettysburga.', 'on Tuesday', 'On Tuesday we drove to Gettysburg.', 'w + accusative for days; “we” before w- (we wtorek).'],
         ['W ', 'zeszłą', ' sobotę zrobiłem kiszoną kapustę.', 'last Saturday', 'Last Saturday I made sauerkraut.', 'w zeszłą sobotę (accusative, feminine).'],
-        ['W ', 'przyszłym', ' tygodniu jadę do Krakowa.', 'next week', "Next week I'm going to Kraków.", 'w przyszłym tygodniu (locative). Not “następnym tygodniu”.'],
+        ['W ', 'przyszłym', ' tygodniu jadę do Krakowa.', 'next week', "Next week I'm going to Kraków.", 'w przyszłym tygodniu (locative) = next week, from now. “W następnym tygodniu” = the following week, after some other time (e.g. a trip).'],
         ['Spotkanie jest o ', 'jedenastej', '.', '11:00', 'The meeting is at eleven.', 'o + locative ordinal (feminine, godzina understood).'],
         ['Wydarzyło się to w dwa tysiące ', 'pierwszym', ' roku.', '2001 · in', 'It happened in 2001.', 'w + locative; only the last number is an ordinal: pierwszym.'],
         ['Ostatniej ', 'nocy', ' dwóch przyjaciół wypiło dużo piwa.', 'last night', 'Last night two friends drank a lot of beer.', 'Genitive of time: ostatniej nocy.'],

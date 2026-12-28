@@ -33,7 +33,7 @@
       ['Proszę, tu jest reszta.', "Here's your change.", 'reszta', 'reszta', 'reszta = the change you get back after paying (also: the rest).'],
       ['Masz drobne na parking?', 'Have you got any coins for the parking?', 'drobne', 'drobne', 'drobne = small change, the coins/small notes you have on you.'],
       ['Nie mam drobnych, tylko banknot.', 'I have no small change, only a banknote.', 'drobnych', 'drobne', 'Coins in your pocket → drobne (after nie: drobnych).'],
-      ['Kasjerka zapomniała wydać mi reszty.', 'The cashier forgot to give me my change.', 'reszty', 'reszta', 'Money returned to you → reszta (wydać resztę; after zapomnieć… genitive: reszty).']]],
+      ['Kasjerka nie wydała mi reszty.', "The cashier didn't give me my change.", 'reszty', 'reszta', 'Money returned to you → reszta (wydać resztę; with nie → genitive: reszty).']]],
     [['urząd', 'biuro'], [
       ['W urzędzie miasta złożyłem wniosek o dowód.', 'At the city hall I applied for an ID card.', 'urzędzie', 'urząd', 'urząd = a government/public office: city hall, tax office (urząd skarbowy), registry office.'],
       ['Pracuję w biurze na trzecim piętrze.', 'I work in an office on the third floor.', 'biurze', 'biuro', 'biuro = an ordinary office, the place where people work at desks (also: a travel agency, biuro podróży).'],
