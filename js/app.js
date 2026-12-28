@@ -1,13 +1,13 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '2.0.10';
+  App.VERSION = '2.0.11';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, M = App.packs?.meaningUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
       let hit = false;
       const mu = M[w.lemma]; // clearer meaning for pack words, unless you changed it yourself
       if (mu && w.meanings && w.meanings[0] === mu[0]) { w.meanings = [mu[1], ...w.meanings.slice(1)]; hit = true; }
-      (w.examples || []).forEach(e => { const n = U[e.pl]; if (n && e.src === 'pack') { [e.pl, e.en, e.hit] = n; hit = true; } });
+      (w.examples || []).forEach(e => { const n = U[e.pl]; if (n && e.src === 'pack' && (e.pl !== n[0] || e.en !== n[1] || e.hit !== n[2])) { [e.pl, e.en, e.hit] = n; hit = true; } });
       // Dec 2026: extra example sentences in other forms for pack words
       const more = (App.extraSentences || {})[w.lemma];
       if (more && (w.examples || []).some(e => e.src === 'pack')) {

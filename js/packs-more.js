@@ -68,7 +68,7 @@
         ['nocleg', 'Noun', 'accommodation (for the night)', 'Szukamy noclegu w Zakopanem.', "We're looking for a place to stay in Zakopane.", 'noclegu'],
         ['zwiedzać', 'Verb', 'to sightsee, tour', 'W wakacje zwiedzamy stare miasta.', 'On holiday we visit old towns.', 'zwiedzamy'],
         ['odpocząć', 'Verb', 'to rest, relax', 'W weekend wreszcie odpoczniemy.', "At the weekend we'll finally get some rest.", 'odpoczniemy'],
-        ['wypoczynek', 'Noun', 'rest, leisure', 'Aktywny wypoczynek to coś dla mnie.', 'Active holidays are my thing.', 'wypoczynek'],
+        ['wypoczynek', 'Noun', 'rest, leisure', 'Aktywny wypoczynek to coś dla mnie.', 'Active leisure is my thing.', 'wypoczynek'],
         ['trening', 'Noun', 'workout, training session', 'Mam trening trzy razy w tygodniu.', 'I train three times a week.', 'trening']
       ]
     },

@@ -46,6 +46,9 @@
       // the sentence often decides an ambiguous form: "przez ___" → accusative, not "nominative plural or genitive singular"
       const cl = App.explain && App.explain.clue(c.before, [...new Set(tags.map(t => t.split('|').find(x => /^(nom|gen|dat|acc|ins|loc|voc)$/.test(x))).filter(Boolean))]);
       if (cl) { const fit = tags.filter(t => cl.cases.some(k => t.split('|').includes(k))); if (fit.length) tags = fit; }
+      // could still just be the dictionary form (nominative), and nothing in the sentence says otherwise:
+      // "Aktywny wypoczynek to coś dla mnie." is nominative, not accusative → not a fair "right form" question
+      if (tags.some(t => basic.includes(t))) continue;
       const labels = [...new Set(tags.filter(t => !basic.includes(t)).map(G.tagLabel).filter(Boolean))];
       if (!labels.length) continue;
       out.push({

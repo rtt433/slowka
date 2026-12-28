@@ -83,7 +83,15 @@
     [/^(używa|uży[łl])/, 'używać', 'gen'], [/^(boj|boi|bał|bać)/, 'bać się', 'gen'], [/^(na)?ucz/, 'uczyć (się)', 'gen'],
     [/^życz/, 'życzyć', 'gen'], [/^unika/, 'unikać', 'gen'], [/^spodziewa/, 'spodziewać się', 'gen'], [/^dotycz/, 'dotyczyć', 'gen'],
     [/^(pomaga|pomóc|pomog|pomoż|pomóż)/, 'pomagać / pomóc', 'dat'], [/^(po)?dziękuj/, 'dziękować', 'dat'], [/^(za)?ufa/, 'ufać', 'dat'],
-    [/^interesuj/, 'interesować się', 'ins'], [/^zajm/, 'zajmować się', 'ins'], [/^opiekuj/, 'opiekować się', 'ins']
+    [/^interesuj/, 'interesować się', 'ins'], [/^zajm/, 'zajmować się', 'ins'], [/^opiekuj/, 'opiekować się', 'ins'],
+    // common verbs whose object is in the accusative (with "nie" it becomes genitive: checked first by the answer's own case)
+    [/^(mam|masz|ma|mamy|macie|mają|miał\p{L}*|mieć)$/u, 'mieć', 'acc'], [/^(po)?pros(zę|isz|i|imy|icie|zą|ił\p{L}*)$/u, 'poprosić', 'acc'],
+    [/^(kupi|kupuj|kup$)/, 'kupić / kupować', 'acc'], [/^(widz|widzi|widzia|zobacz)/, 'widzieć / zobaczyć', 'acc'], [/^(znam|znasz|zna|znamy|znacie|znają|znał\p{L}*)$/u, 'znać', 'acc'],
+    [/^(lubi|lubię|polub)/, 'lubić', 'acc'], [/^(chcę|chcesz|chce|chcemy|chcecie|chcą|chciał\p{L}*)$/u, 'chcieć', 'acc'], [/^(za)?mów(i|ię|ił)/, 'zamówić', 'acc'],
+    [/^(wezmę|weź|wziął|wzięł|biorę|bierz|brał)/, 'wziąć / brać', 'acc'], [/^(do)?sta(ł|ję|niesz|nę|niemy)/, 'dostać', 'acc'],
+    [/^(wysła|wyśl)/, 'wysłać', 'acc'], [/^(odebra|odbior|odbier)/, 'odebrać', 'acc'], [/^(wypełni|wypełn)/, 'wypełnić', 'acc'],
+    [/^(podpis[auzy]|podpisz)/, 'podpisać', 'acc'], [/^(napraw)/, 'naprawić', 'acc'], [/^(wymieni|wymień)/, 'wymienić', 'acc'], [/^(sprawdz|sprawdź)/, 'sprawdzić', 'acc'],
+    [/^(czyta|przeczyta)/, 'czytać', 'acc'], [/^(oglądam|ogląda|obejrz)/, 'oglądać', 'acc'], [/^(zgubi|zgub)/, 'zgubić', 'acc'], [/^(znalaz|znajd|znalez)/, 'znaleźć', 'acc']
   ];
 
   function clue(before, answerCases) {

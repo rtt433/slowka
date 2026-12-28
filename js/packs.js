@@ -151,6 +151,7 @@
     'urząd': ['(public) office', 'government office (city hall, tax office)']
   };
   App.packs.sentenceUpdates = {
+    "Aktywny wypoczynek to coś dla mnie.": ["Aktywny wypoczynek to coś dla mnie.", "Active leisure is my thing.", "wypoczynek"],
     "Muszę iść do urzędu.": ["Muszę iść do urzędu.", "I have to go to the city hall (government office).", "urzędu"],  // 26 Dec 2026: 5 sentences that were unnatural (checked all 1,162)
     "Taki scenariusz jest mało możliwy.": ["Czy możliwy jest wcześniejszy termin?", "Is an earlier date possible?", "możliwy"],
     "Przez mgłę wszystkie loty są spóźnione.": ["Przez korki obie koleżanki są spóźnione.", "Because of the traffic, both colleagues are late.", "spóźnione"],
