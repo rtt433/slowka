@@ -96,7 +96,8 @@
 
   function clue(before, answerCases) {
     const words = norm(before).split(/[^\p{L}]+/u).filter(Boolean).slice(-3).reverse();
-    for (const x of words) {
+    for (let i = 0; i < words.length; i++) {
+      const x = words[i];
       const r = RULES[x];
       if (r) {
         const fit = r.cases.filter(c => !answerCases.length || answerCases.includes(c));
@@ -105,6 +106,12 @@
       if (x === 'nie' && (!answerCases.length || answerCases.includes('gen')))
         return { cases: ['gen'], why: 'After a negative (<b lang="pl">nie</b> …), the object goes into the genitive (dopełniacz).' };
       const v = VERBS.find(([re]) => re.test(x));
+      // "Nie mam ___": with nie, an accusative object becomes genitive (Mam drobne → Nie mam drobnych)
+      if (v && v[2] === 'acc' && words[i + 1] === 'nie') {
+        if (!answerCases.length || answerCases.includes('gen'))
+          return { cases: ['gen'], why: `After <b lang="pl">nie ${x}</b>, the object goes into the genitive (dopełniacz), not the accusative: <i lang="pl">Mam drobne → Nie mam drobnych.</i>` };
+        continue;
+      }
       if (v && (!answerCases.length || answerCases.includes(v[2])))
         return { cases: [v[2]], why: `<b lang="pl">${v[1]}</b> takes the ${CASE[v[2]].en} (${CASE[v[2]].pl}).` };
     }

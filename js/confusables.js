@@ -29,6 +29,11 @@
       ['Wczoraj rozmawiałem z szefem o urlopie.', 'Yesterday I talked to my boss about my holiday.', 'rozmawiałem|rozmawiałam', 'rozmawiać', 'rozmawiać z kimś = have a conversation with someone.'],
       ['Mówisz po polsku?', 'Do you speak Polish?', 'Mówisz', 'mówić', 'mówić po polsku = speak a language; mówić = say/speak.'],
       ['On zawsze mówi prawdę.', 'He always tells the truth.', 'mówi', 'mówić', 'mówić prawdę = tell the truth (one person speaking).']]],
+    [['reszta', 'drobne'], [
+      ['Proszę, tu jest reszta.', "Here's your change.", 'reszta', 'reszta', 'reszta = the change you get back after paying (also: the rest).'],
+      ['Masz drobne na parking?', 'Have you got any coins for the parking?', 'drobne', 'drobne', 'drobne = small change, the coins/small notes you have on you.'],
+      ['Nie mam drobnych, tylko banknot.', 'I have no small change, only a banknote.', 'drobnych', 'drobne', 'Coins in your pocket → drobne (after nie: drobnych).'],
+      ['Kasjerka zapomniała wydać mi reszty.', 'The cashier forgot to give me my change.', 'reszty', 'reszta', 'Money returned to you → reszta (wydać resztę; after zapomnieć… genitive: reszty).']]],
     [['urząd', 'biuro'], [
       ['W urzędzie miasta złożyłem wniosek o dowód.', 'At the city hall I applied for an ID card.', 'urzędzie', 'urząd', 'urząd = a government/public office: city hall, tax office (urząd skarbowy), registry office.'],
       ['Pracuję w biurze na trzecim piętrze.', 'I work in an office on the third floor.', 'biurze', 'biuro', 'biuro = an ordinary office, the place where people work at desks (also: a travel agency, biuro podróży).'],

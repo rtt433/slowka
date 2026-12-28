@@ -8,8 +8,8 @@
       id: 'b1-shop', level: 'B1', title: 'Shops & money', desc: 'Paying, receipts, sales, returns',
       items: [
         ['paragon', 'Noun', 'receipt', 'Poproszę paragon.', 'The receipt, please.', 'paragon'],
-        ['reszta', 'Noun', 'change (money back); the rest', 'Reszty nie trzeba.', 'Keep the change.', 'Reszty'],
-        ['drobne', 'Noun', 'small change, coins', 'Nie mam drobnych.', "I don't have any change.", 'drobnych'],
+        ['reszta', 'Noun', 'change (money you get back); the rest', 'Reszty nie trzeba.', 'Keep the change.', 'Reszty'],
+        ['drobne', 'Noun', 'small change, coins (the money in your pocket)', 'Nie mam drobnych.', "I don't have any small change (coins).", 'drobnych'],
         ['gotówka', 'Noun', 'cash', 'Płacę gotówką.', "I'm paying in cash.", 'gotówką'],
         ['zbliżeniowo', 'Adverb', 'contactless (payment)', 'Mogę zapłacić zbliżeniowo?', 'Can I pay contactless?', 'zbliżeniowo'],
         ['przecena', 'Noun', 'price reduction, markdown', 'Te buty są na przecenie.', 'These shoes are reduced.', 'przecenie'],
@@ -148,9 +148,12 @@
      Old sentence → [new sentence, translation, form used]; words added earlier are updated on start. */
   /* 27 Dec 2026: meanings made clearer. word → [old meaning, new meaning]; words added earlier are updated on start. */
   App.packs.meaningUpdates = {
+    'drobne': ['small change, coins', 'small change, coins (the money in your pocket)'],
+    'reszta': ['change (money back); the rest', 'change (money you get back); the rest'],
     'urząd': ['(public) office', 'government office (city hall, tax office)']
   };
   App.packs.sentenceUpdates = {
+    "Nie mam drobnych.": ["Nie mam drobnych.", "I don't have any small change (coins).", "drobnych"],
     // 28 Dec 2026: plural "you" (wy) marked in English; wydaliście (= wydać) replaced
     "Czy macie coś wegetariańskiego?": ["Czy macie coś wegetariańskiego?", "Do you (plural) have anything vegetarian?", "wegetariańskiego"],
     "Kiedy bierzecie ślub?": ["Kiedy bierzecie ślub?", "When are you two getting married?", "ślub"],
