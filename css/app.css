@@ -334,3 +334,6 @@ small.en, .en { display: block; font-style: italic; margin-top: 4px; }
   border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
 .twpop p { margin: 4px 0; }
 .twpop .btn { margin-top: 6px; }
+
+/* make your own sentence */
+#mine { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); resize: vertical; margin: 8px 0; }

@@ -151,6 +151,18 @@
     'urząd': ['(public) office', 'government office (city hall, tax office)']
   };
   App.packs.sentenceUpdates = {
+    // 28 Dec 2026: plural "you" (wy) marked in English; wydaliście (= wydać) replaced
+    "Czy macie coś wegetariańskiego?": ["Czy macie coś wegetariańskiego?", "Do you (plural) have anything vegetarian?", "wegetariańskiego"],
+    "Kiedy bierzecie ślub?": ["Kiedy bierzecie ślub?", "When are you two getting married?", "ślub"],
+    "Wpadajcie do nas!": ["Wpadajcie do nas!", "Come over to our place! (to several people)", "Wpadajcie"],
+    "Dziękujemy za waszą odwagę.": ["Dziękujemy za waszą odwagę.", "We thank you all for your courage.", "odwagę"],
+    "Wybieracie się gdzieś na weekend?": ["Wybieracie się gdzieś na weekend?", "Are you (plural) going anywhere at the weekend?", "Wybieracie"],
+    "Nie kłóćcie się!": ["Nie kłóćcie się!", "Don't argue! (to several people)", "kłóćcie"],
+    "Życzymy wam wesołych świąt!": ["Życzymy wam wesołych świąt!", "We wish you all a merry Christmas!", "Życzymy"],
+    "Odwiedźcie nas latem!": ["Odwiedźcie nas latem!", "Visit us in the summer! (to several people)", "Odwiedźcie"],
+    "Kiedy się przeprowadzicie?": ["Kiedy się przeprowadzicie?", "When are you (plural) moving?", "przeprowadzicie"],
+    "Wyprowadźcie samolot z hangaru.": ["Wyprowadźcie samolot z hangaru.", "Take the aircraft out of the hangar. (to several people)", "hangaru"],
+    "Ile wydaliście na prezenty?": ["Ile wydajecie miesięcznie na czynsz?", "How much do you (plural) spend on rent a month?", "wydajecie"],
     "Aktywny wypoczynek to coś dla mnie.": ["Aktywny wypoczynek to coś dla mnie.", "Active leisure is my thing.", "wypoczynek"],
     "Muszę iść do urzędu.": ["Muszę iść do urzędu.", "I have to go to the city hall (government office).", "urzędu"],  // 26 Dec 2026: 5 sentences that were unnatural (checked all 1,162)
     "Taki scenariusz jest mało możliwy.": ["Czy możliwy jest wcześniejszy termin?", "Is an earlier date possible?", "możliwy"],

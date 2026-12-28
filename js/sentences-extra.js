@@ -4,7 +4,7 @@
 (function (App) {
   App.extraSentences = {
     /* ---- verbs: other persons, tenses and the imperative ---- */
-    'wydawać': [['Ile wydaliście na prezenty?', 'How much did you spend on presents?', 'wydaliście'], ['Nie wydawaj wszystkiego od razu.', "Don't spend everything at once.", 'wydawaj']],
+    'wydawać': [['Ile wydajecie miesięcznie na czynsz?', 'How much do you (plural) spend on rent a month?', 'wydajecie'], ['Nie wydawaj wszystkiego od razu.', "Don't spend everything at once.", 'wydawaj']],
     'oszczędzać': [['Oszczędzamy na nowy samochód.', "We're saving for a new car.", 'Oszczędzamy'], ['Kiedyś oszczędzała każdą złotówkę.', 'She used to save every złoty.', 'oszczędzała']],
     'odebrać': [['Odebrałem już paczkę.', "I've already picked up the parcel.", 'Odebrałem'], ['Możesz odebrać dzieci ze szkoły?', 'Can you pick the kids up from school?', 'odebrać']],
     'nadać': [['Nadałam list poleconym.', 'I sent the letter by registered post.', 'Nadałam'], ['Gdzie mogę nadać paczkę?', 'Where can I send a parcel?', 'nadać']],
@@ -15,7 +15,7 @@
     'zdążyć': [['Zdążyłem w ostatniej chwili.', 'I made it at the last minute.', 'Zdążyłem'], ['Nie zdążę przed piątą.', "I won't make it before five.", 'zdążę']],
     'dojechać': [['Dojechaliśmy na miejsce po północy.', 'We got there after midnight.', 'Dojechaliśmy'], ['Jak dojadę na dworzec?', 'How do I get to the station?', 'dojadę']],
     'spóźnić się': [['Pociąg się spóźnił.', 'The train was late.', 'spóźnił'], ['Nie spóźnij się jutro!', "Don't be late tomorrow!", 'spóźnij']],
-    'wybierać się': [['Wybieracie się gdzieś na weekend?', 'Are you going anywhere at the weekend?', 'Wybieracie'], ['Właśnie wybierałam się do ciebie.', 'I was just about to come over to you.', 'wybierałam']],
+    'wybierać się': [['Wybieracie się gdzieś na weekend?', 'Are you (plural) going anywhere at the weekend?', 'Wybieracie'], ['Właśnie wybierałam się do ciebie.', 'I was just about to come over to you.', 'wybierałam']],
     'wynajmować': [['Wynajmujemy mieszkanie od trzech lat.', "We've been renting the flat for three years.", 'Wynajmujemy'], ['Kiedyś wynajmowali pokój u babci.', "They used to rent a room at grandma's.", 'wynajmowali']],
     'załatwić': [['Załatwiłeś już tę sprawę?', 'Have you sorted that matter out yet?', 'Załatwiłeś'], ['Załatw to, proszę, do piątku.', 'Please get it done by Friday.', 'Załatw']],
     'wypełnić': [['Wypełniłam wniosek online.', 'I filled in the application online.', 'Wypełniłam'], ['Wypełnij wszystkie pola.', 'Fill in all the fields.', 'Wypełnij']],
@@ -43,13 +43,13 @@
     'najeść się': [['Ale się najadłem!', "I'm so full!", 'najadłem'], ['Najedz się, zanim wyjdziesz.', 'Eat your fill before you go.', 'Najedz']],
     'zmywać': [['Kto dziś zmywa?', "Who's doing the dishes today?", 'zmywa'], ['Wczoraj zmywałem do północy.', 'Yesterday I was washing up until midnight.', 'zmywałem']],
     'dogadywać się': [['Dogadujemy się bez problemu.', 'We get along without any problem.', 'Dogadujemy'], ['Kiedyś się nie dogadywali.', "They didn't use to get along.", 'dogadywali']],
-    'kłócić się': [['Nie kłóćcie się!', "Don't argue!", 'kłóćcie'], ['Wczoraj kłóciliśmy się o pieniądze.', 'Yesterday we argued about money.', 'kłóciliśmy']],
+    'kłócić się': [['Nie kłóćcie się!', "Don't argue! (to several people)", 'kłóćcie'], ['Wczoraj kłóciliśmy się o pieniądze.', 'Yesterday we argued about money.', 'kłóciliśmy']],
     'przeprosić': [['Muszę ją przeprosić.', 'I have to apologise to her.', 'przeprosić'], ['Przeproś brata!', 'Apologise to your brother!', 'Przeproś']],
     'tęsknić': [['Tęsknisz za domem?', 'Do you miss home?', 'Tęsknisz'], ['Bardzo za tobą tęskniłem.', 'I missed you a lot.', 'tęskniłem']],
     'obrażać się': [['On ciągle się obraża.', "He's always taking offence.", 'obraża'], ['Dlaczego się obrażasz?', 'Why are you sulking?', 'obrażasz']],
-    'życzyć': [['Życzymy wam wesołych świąt!', 'We wish you a merry Christmas!', 'Życzymy'], ['Czego pan sobie życzy?', 'What would you like, sir?', 'życzy']],
+    'życzyć': [['Życzymy wam wesołych świąt!', 'We wish you all a merry Christmas!', 'Życzymy'], ['Czego pan sobie życzy?', 'What would you like, sir?', 'życzy']],
     'zaprosić': [['Zaprosisz mnie na kawę?', 'Will you invite me for a coffee?', 'Zaprosisz'], ['Zaprosiła nas na urodziny.', 'She invited us to her birthday.', 'Zaprosiła']],
-    'odwiedzić': [['Odwiedziłem babcię w szpitalu.', 'I visited grandma in hospital.', 'Odwiedziłem'], ['Odwiedźcie nas latem!', 'Visit us in the summer!', 'Odwiedźcie']],
+    'odwiedzić': [['Odwiedziłem babcię w szpitalu.', 'I visited grandma in hospital.', 'Odwiedziłem'], ['Odwiedźcie nas latem!', 'Visit us in the summer! (to several people)', 'Odwiedźcie']],
     'poznać': [['Chciałbym poznać twoich rodziców.', "I'd like to meet your parents.", 'poznać'], ['Poznasz ją na imprezie.', "You'll meet her at the party.", 'Poznasz']],
     'rozpogodzić się': [['Jutro ma się rozpogodzić.', "It's supposed to clear up tomorrow.", 'rozpogodzić'], ['Mam nadzieję, że się rozpogodzi.', 'I hope it clears up.', 'rozpogodzi']],
     'zwiedzać': [['Zwiedzaliśmy Kraków przez trzy dni.', 'We toured Kraków for three days.', 'Zwiedzaliśmy'], ['Lubisz zwiedzać muzea?', 'Do you like visiting museums?', 'zwiedzać']],
@@ -72,7 +72,7 @@
     'zepsuć się': [['Samochód się zepsuł.', 'The car broke down.', 'zepsuł'], ['Mam nadzieję, że winda się nie zepsuje.', "I hope the lift won't break down.", 'zepsuje']],
     'zgłosić': [['Zgłosiłem usterkę administratorowi.', 'I reported the fault to the building manager.', 'Zgłosiłem'], ['Zgłoś to kierownikowi.', 'Report it to the manager.', 'Zgłoś']],
     'wymienić': [['Muszę wymienić baterię w zegarku.', 'I need to replace the battery in my watch.', 'wymienić'], ['Wymieniliśmy euro na złotówki.', 'We exchanged euros for złoty.', 'Wymieniliśmy']],
-    'przeprowadzić się': [['Kiedy się przeprowadzicie?', 'When are you moving?', 'przeprowadzicie'], ['Przeprowadzę się do centrum.', "I'll move to the city centre.", 'Przeprowadzę']],
+    'przeprowadzić się': [['Kiedy się przeprowadzicie?', 'When are you (plural) moving?', 'przeprowadzicie'], ['Przeprowadzę się do centrum.', "I'll move to the city centre.", 'Przeprowadzę']],
     'odkurzać': [['Odkurzasz dziś?', 'Are you vacuuming today?', 'Odkurzasz'], ['Sąsiad odkurzał o północy.', 'The neighbour was vacuuming at midnight.', 'odkurzał']],
     'dokręcić': [['Dokręciłem wszystkie śruby.', 'I tightened all the bolts.', 'Dokręciłem'], ['Trzeba dokręcić kran.', 'The tap needs tightening.', 'dokręcić']],
     'zatwierdzić': [['Dowódca zatwierdzi plan jutro.', 'The commander will approve the plan tomorrow.', 'zatwierdzi'], ['Musimy zatwierdzić budżet.', 'We have to approve the budget.', 'zatwierdzić']],
@@ -174,7 +174,7 @@
     'pas startowy': [['Samolot zjechał z pasa startowego.', 'The aircraft ran off the runway.', 'pasa startowego']],
     'start': [['Przed startem sprawdzamy wszystkie systemy.', 'Before take-off we check all systems.', 'startem']],
     'lądowanie': [['Po lądowaniu pilot zgłosił usterkę.', 'After landing the pilot reported a fault.', 'lądowaniu']],
-    'hangar': [['Wyprowadźcie samolot z hangaru.', 'Take the aircraft out of the hangar.', 'hangaru']],
+    'hangar': [['Wyprowadźcie samolot z hangaru.', 'Take the aircraft out of the hangar. (to several people)', 'hangaru']],
     'szkolenie': [['Po szkoleniu dostaniesz certyfikat.', "After the training you'll get a certificate.", 'szkoleniu']],
 
     /* ---- tutor-lesson words: another case ---- */

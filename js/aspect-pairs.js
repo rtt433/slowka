@@ -100,7 +100,7 @@
       ['Skończyłeś już raport?', 'Have you finished the report yet?', 'Skończyłeś|Skończyłaś', 'p', '“już” = is it done? → perfective.']]],
     ['przyjeżdżać', 'przyjechać', 'arrive', [
       ['Ten pociąg zawsze przyjeżdża z opóźnieniem.', 'This train always arrives late.', 'przyjeżdża', 'i', '“zawsze” = always. ' + ROUTINE],
-      ['Przyjadę do was w sobotę.', "I'll come to see you on Saturday.", 'Przyjadę', 'p', 'One future trip → perfective future.']]],
+      ['Przyjadę do was w sobotę.', "I'll come to see you (plural) on Saturday.", 'Przyjadę', 'p', 'One future trip → perfective future.']]],
     ['tłumaczyć', 'przetłumaczyć', 'translate', [
       ['Przez godzinę tłumaczyłem ten dokument.', 'I spent an hour translating this document.', 'tłumaczyłem|tłumaczyłam', 'i', '“przez godzinę” = for an hour. Duration → imperfective.'],
       ['Przetłumaczyłem cały dokument.', "I've translated the whole document.", 'Przetłumaczyłem|Przetłumaczyłam', 'p', '“cały dokument” = all of it, finished → perfective.']]],

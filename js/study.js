@@ -36,7 +36,7 @@
     let ex;
     if (item.ex) ex = { ...item.ex, word: w };
     else if (S.opts.type) {
-      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect', 'choose', 'mixup'], type: ['type'], listen: ['listen'], speak: ['speak'] }[S.opts.type];
+      const map = { flash: ['flash-pl', 'flash-en'], cloze: ['cloze'], drill: ['drill', 'aspect', 'choose', 'mixup'], type: ['type'], listen: ['listen'], speak: ['speak'], make: ['make'] }[S.opts.type];
       for (const t of App.util.shuffle(map)) { ex = X.make(t, w, pool()); if (ex) break; }
       if (!ex) ex = X.make('flash-pl', w, pool()); // word has no sentence/forms: fall back to a flashcard
     } else if (!S.opts.graded) {
@@ -142,6 +142,7 @@
     if (ex.type === 'flash') return renderFlash(ex, w);
     if (ex.type === 'mc') return renderMC(ex, w);
     if (ex.type === 'speak') return renderSpeak(ex, w);
+    if (ex.type === 'make') return renderMake(ex, w);
     return renderTyped(ex, w);
   }
 
@@ -281,6 +282,70 @@
         : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';
       feedback(outcome, r.expected, explain + detail, done, ex.en);
     }
+  }
+
+  /* ---- make your own sentence: no AI, you check it against examples ---- */
+  function renderMake(ex, w) {
+    const a = aspectOf(w);
+    const examples = (w.examples || []).filter(e => e.pl).slice(0, 3);
+    frame(`<p class="kicker center">Make your own sentence</p>
+      <div class="head center"><h2 class="prompt" lang="pl">${esc(w.lemma)}</h2>${App.views.speakBtn(w.lemma)}</div>
+      <p class="sub center">${esc(X.gloss(w))}${a ? ' · ' + esc(a) : ''}</p>
+      <p class="center">Write a sentence with <b lang="pl">${esc(w.lemma)}</b> about <b>${esc(ex.topic)}</b>.</p>
+      ${ex.target ? `<p class="sub center">Try it ${esc(ex.target)}.</p>` : ''}
+      <form id="makeF" autocomplete="off">
+        <textarea id="mine" lang="pl" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="Twoje zdanie…"></textarea>
+        ${App.views.letters('mine')}
+        <div class="row two"><button type="button" class="btn" id="mkHelp">Show examples first</button><button class="btn primary" type="submit">Done</button></div>
+      </form>
+      <div id="mkOut"></div>`);
+    const ta = $('#mine');
+    setTimeout(() => ta.focus(), 50);
+    const exHtml = () => examples.length ? `<p class="sub">Example sentences:</p>${examples.map(e => `<p lang="pl">${App.wordInfo.html(e.pl)} ${App.views.speakBtn(e.pl)}${e.en ? `<small class="en">${esc(e.en)}</small>` : ''}</p>`).join('')}` : '';
+    $('#mkHelp').addEventListener('click', () => { $('#mkOut').innerHTML = `<div class="feedback">${exHtml()}</div>`; $('#mkHelp').remove(); bindSay(); ta.focus(); });
+    function bindSay() { $('#mkOut').querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); App.speech.say(b.dataset.say); })); }
+    $('#makeF').addEventListener('submit', e => {
+      e.preventDefault();
+      const mine = ta.value.trim().replace(/\s+/g, ' ');
+      if (!mine) { ta.focus(); return; }
+      let used = X.findUse(w, mine), text = mine;
+      // Polish letters: fix from the known forms, or ask once (a misspelled sentence must not become a fill-in answer)
+      const PL = /[ąćęłńóśźż]/i, f = t => App.check.fold(App.check.normalize(t));
+      let spellOk = true;
+      if (used && !PL.test(used) && PL.test(w.lemma.replace(/ się$/, ''))) {
+        const right = Object.values(w.forms || {}).flat().find(x => f(x) === f(used) && PL.test(x));
+        if (right) { const fixed = /^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(used) ? right[0].toUpperCase() + right.slice(1) : right; text = mine.replace(used, fixed); used = fixed; }
+        else if (!S.current.warned) {
+          S.current.warned = true;
+          $('#mkOut').innerHTML = `<p class="why">Missing Polish letters? <b lang="pl">${esc(w.lemma)}</b> has them. Fix <b lang="pl">${esc(used)}</b> and press Done again, or press Done to continue without saving.</p>`;
+          ta.focus(); return;
+        } else spellOk = false;
+      }
+      ta.readOnly = true; ta.value = text; $('#makeF .row')?.remove();
+      $('#mkOut').innerHTML = `<div class="feedback">
+        <p lang="pl"><b>${esc(text)}</b> ${App.views.speakBtn(text)}</p>
+        ${text !== mine ? `<p class="sub">Spelling fixed: <b lang="pl">${esc(used)}</b></p>` : ''}
+        <p class="sub">${used ? `✓ You used <b lang="pl">${esc(w.lemma)}</b>${used.toLowerCase() !== w.lemma.toLowerCase() ? ` (as <b lang="pl">${esc(used)}</b>)` : ''}.` : `I couldn't find <b lang="pl">${esc(w.lemma)}</b> in your sentence. Did you use it?`}</p>
+        <p class="sub">Compare with the examples: same kind of words around it? Right ending? Listen to yours.</p>
+        ${exHtml()}
+        <div class="row two"><button class="btn big bad" id="mkNo">Not sure</button><button class="btn big good" id="mkYes">${used && spellOk ? 'Looks right, save it' : 'Looks right'}</button></div>
+        <p class="sub">${used && spellOk ? 'Saved sentences come back in your fill-in exercises.' : "This one won't be saved for fill-ins."}</p></div>`;
+      bindSay();
+      S.current.typed = text; S.current.fb = { expected: '', sentence: text, en: '' };
+      const done = async ok => {
+        const latest = (await App.store.get(w.id)) || w;
+        latest.made = (latest.made || 0) + 1; w.made = latest.made;
+        if (ok && used && spellOk && !(latest.examples || []).some(x => x.pl === text)) {
+          latest.examples = [...(latest.examples || []), { pl: text, en: '', hit: used, src: 'mine' }];
+          w.examples = latest.examples;
+        }
+        latest.updated = Date.now();
+        await App.store.put(latest);
+        answer(ok ? true : 'almost');
+      };
+      $('#mkYes').addEventListener('click', () => done(true));
+      $('#mkNo').addEventListener('click', () => done(false));
+    });
   }
 
   /* ---- speaking: say it aloud, then compare ---- */

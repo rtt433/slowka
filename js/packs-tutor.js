@@ -114,7 +114,7 @@
         ['nieco', 'Adverb', 'somewhat, slightly (more formal than trochę)', 'To mieszkanie jest nieco droższe.', 'This flat is slightly more expensive.', 'nieco'],
         ['powyżej', 'Adverb', 'above, over', 'Ceny powyżej pięciu tysięcy są dla nas za wysokie.', 'Prices above five thousand are too high for us.', 'powyżej'],
         ['spadać', 'Verb', 'to fall (pf. spaść)', 'Ceny mieszkań spadają.', 'Flat prices are falling.', 'spadają'],
-        ['wpadać', 'Verb', 'to drop by, come over (≠ wypadać, to fall out)', 'Wpadajcie do nas!', 'Come over to our place!', 'Wpadajcie'],
+        ['wpadać', 'Verb', 'to drop by, come over (≠ wypadać, to fall out)', 'Wpadajcie do nas!', 'Come over to our place! (to several people)', 'Wpadajcie'],
         ['słoik', 'Noun', 'jar (also a joke for people who moved to Warsaw)', 'Mama dała mi słoiki z zupą.', 'Mum gave me jars of soup.', 'słoiki'],
         ['kisić', 'Verb', 'to pickle, ferment (pf. ukisić)', 'Kiszę kapustę w beczce.', "I'm fermenting cabbage in a barrel.", 'Kiszę']
       ]
@@ -131,7 +131,7 @@
         ['strażak', 'Noun', 'firefighter', 'Strażacy ugasili pożar.', 'The firefighters put out the fire.', 'Strażacy'],
         ['poszkodowany', 'Noun', 'injured or affected person', 'Poszkodowanych zabrano do szpitala.', 'The injured were taken to hospital.', 'Poszkodowanych'],
         ['ofiara', 'Noun', 'victim', 'Oddajemy hołd ofiarom.', 'We pay tribute to the victims.', 'ofiarom'],
-        ['odwaga', 'Noun', 'courage', 'Dziękujemy za waszą odwagę.', 'Thank you for your courage.', 'odwagę'],
+        ['odwaga', 'Noun', 'courage', 'Dziękujemy za waszą odwagę.', 'We thank you all for your courage.', 'odwagę'],
         ['wsparcie', 'Noun', 'support', 'Dziękuję za wsparcie.', 'Thank you for your support.', 'wsparcie'],
         ['jedność', 'Noun', 'unity', 'Jedność jest naszą siłą.', 'Unity is our strength.', 'Jedność'],
         ['uroczystość', 'Noun', 'ceremony', 'Uroczystość odbędzie się o dziesiątej.', 'The ceremony will take place at ten.', 'Uroczystość'],

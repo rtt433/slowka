@@ -164,6 +164,17 @@
         const c = clozes(w);
         return c.length ? { type: 'listen', word: w, ...pick(c) } : null;
       }
+      case 'make': { // write your own sentence with the word (generation: the strongest way to make a word stick)
+        if (w.kind || !w.lemma) return null;
+        const work = (w.tags || []).some(t => /work|aviation|itwl/i.test(t));
+        const topics = work ? ['your work', 'the institute', 'your team', 'a problem at work', 'your week at work']
+          : ['your home', 'yesterday', 'your weekend plans', 'your family', 'shopping', 'your Polish lessons', 'Warsaw', 'your work', 'travelling', 'something that annoys you'];
+        const forms = G.isVerb(w) ? ['in the past tense', 'as a question', 'with nie', 'about the future', 'as a command or request', 'with ja (about yourself)']
+          : G.isNoun(w) ? ['with a preposition (w, na, do, z, o…)', 'in the plural', 'after nie ma (genitive)', 'as the object of a verb (mam, widzę, potrzebuję…)']
+          : G.isAdj(w) ? ['describing something feminine', 'describing people (plural)', 'comparing two things', 'with bardzo or za']
+          : [];
+        return { type: 'make', word: w, topic: pick(topics), target: forms.length && Math.random() < 0.6 ? pick(forms) : '' };
+      }
       case 'speak': { // see English, say the Polish sentence aloud, then compare (production + pronunciation)
         if (App.state?.settings?.speaking === false) return null;
         const c = clozes(w).filter(x => x.en);
@@ -198,18 +209,38 @@
     ['mc-pl-en', 'mc-en-pl', 'flash-pl'],                               // 0: new / just missed
     ['mc-pl-en', 'mc-en-pl', 'cloze', 'flash-en', 'listen'],             // 1
     ['type', 'cloze', 'mc-en-pl', 'drill', 'listen', 'aspect', 'choose', 'mixup'],  // 2
-    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect', 'choose', 'mixup'],     // 3
+    ['cloze', 'drill', 'type', 'listen', 'speak', 'aspect', 'choose', 'mixup', 'make'],  // 3
     ['cloze', 'drill', 'type', 'speak', 'listen', 'choose', 'mixup'],               // 4
-    ['cloze', 'drill', 'type', 'speak']                                  // 5 mastered
+    ['cloze', 'drill', 'type', 'speak', 'make']                          // 5 mastered
   ];
+
+  /* which word of your sentence is this word (in any form)? "" if none */
+  function findUse(w, sentence) {
+    const f = t => App.check.fold(App.check.normalize(t));
+    const S = f(sentence), lem = f(w.lemma).replace(/ si[eę]$/, '');
+    if (lem.includes(' ')) return S.includes(lem) ? w.lemma : ''; // phrases: na pewno, w sumie…
+    const forms = new Set([lem, ...Object.values(w.forms || {}).flat().map(f)]);
+    const stem = lem.replace(/(owac|iwac|ywac|ac|ec|ic|yc|c|osc|anie|enie|a|o|e|y|i)$/, ''); // lem is already without Polish letters
+    for (const tok of String(sentence).split(/[^\p{L}]+/u).filter(Boolean)) {
+      const t = f(tok);
+      if (forms.has(t)) return tok;
+      if (stem.length >= 3 && t.startsWith(stem.slice(0, Math.max(3, stem.length - 1))) && Math.abs(t.length - lem.length) <= 5) return tok;
+      // vowel changes in the stem (wypoczynek → wypoczynku, urząd → urzędzie): enough shared letters at the start
+      let k = 0; while (k < t.length && k < lem.length && t[k] === lem[k]) k++;
+      if (k >= Math.max(lem.length <= 5 ? 3 : 4, lem.length - 3) && Math.abs(t.length - lem.length) <= 4) return tok;
+    }
+    return '';
+  }
 
   function forWord(w, pool, opts = {}) {
     if (w.kind === 'grammar') return { type: 'gram', word: w, ...w.gram };
     if (!w.srs.introduced && !opts.noIntro) return make('intro', w, pool);
-    const types = shuffle(PLAN[Math.min(w.srs.level, 5)]);
+    // once per word, soon after you've met it: write your own sentence with it
+    if (!w.kind && !w.made && w.srs.level >= 1 && App.state?.settings?.makeSentences !== false) { const e = make('make', w, pool); if (e) return e; }
+    const types = shuffle(PLAN[Math.min(w.srs.level, 5)]).filter(t => t !== 'make' || App.state?.settings?.makeSentences !== false);
     for (const t of types) { const e = make(t, w, pool); if (e) return e; }
     return make('type', w, pool);
   }
 
-  App.exercises = { genderInfo, formDrills, forWord, make, gloss, clozes };
+  App.exercises = { findUse, genderInfo, formDrills, forWord, make, gloss, clozes };
 })(self.App = self.App || {});
