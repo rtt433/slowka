@@ -40,13 +40,17 @@
       for (const t of App.util.shuffle(map)) { ex = X.make(t, w, pool()); if (ex) break; }
       if (!ex) ex = X.make('flash-pl', w, pool()); // word has no sentence/forms: fall back to a flashcard
     } else if (!S.opts.graded) {
-      ex = X.forWord(w, pool(), { noIntro: true });
+      ex = X.forWord(w, pool(), { noIntro: true, makeOk: makeAllowed() && !S.opts.weak });
     } else {
-      ex = X.forWord(w, pool(), { noIntro: item.noIntro });
+      ex = X.forWord(w, pool(), { noIntro: item.noIntro, makeOk: makeAllowed() });
     }
+    if (ex && ex.type === 'make' && !S.opts.type) { S.makes = (S.makes || 0) + 1; S.lastMake = S.done; }
     S.current = { item, ex, w, attempts: 0 };
     render();
   }
+
+  /* "Make your own sentence": up to 4 per session, never close together (at least 3 other exercises between) */
+  const makeAllowed = () => (S.makes || 0) < 4 && (S.lastMake == null || S.done - S.lastMake >= 4);
 
   function frame(inner) {
     const left = S.finished ? 0 : S.queue.length + 1;
@@ -332,17 +336,50 @@
         ${parts.length ? `<details class="mkparts"><summary>Word by word</summary>${parts.map(p => `<p><b lang="pl">${esc(p.word)}</b>${p.info.lemma.toLowerCase() !== p.word.toLowerCase() ? ` → <span lang="pl">${esc(p.info.lemma)}</span>` : ''}${p.info.form ? ` · <span class="sub">${esc(p.info.form)}</span>` : ''} <small class="sub">${esc(p.info.meaning || '')}</small></p>`).join('')}</details>` : ''}
         <p class="sub">Compare with the examples: same kind of words around it? Right ending? Listen to yours.</p>
         ${exHtml()}
+        <div id="mkAi" class="mkai">${App.ai && App.ai.automatic() ? `<button class="btn" id="mkAiBtn" type="button">✨ Check with AI</button>` : `<button class="btn" id="mkCopy" type="button">Copy for Claude</button><small class="sub"> Paste it into the Claude app to get it checked. For a check right here, set up the AI helper (More → AI helper).</small>`}</div>
         <button class="btn" id="mkEdit" type="button">Edit my sentence</button>
         <div class="row two"><button class="btn big bad" id="mkNo">Not sure</button><button class="btn big good" id="mkYes">${used && spellOk ? (issues.length ? 'Save anyway' : 'Looks right, save it') : 'Looks right'}</button></div>
         <p class="sub">${used && spellOk ? 'Saved sentences come back in your fill-in exercises.' : "This one won't be saved for fill-ins."}</p></div>`;
       bindSay();
       $('#mkEdit').addEventListener('click', () => { ex.draft = text; S.current.warned = false; renderMake(ex, w); }); // fix it and check again
+      let aiEnglish = '';
+      $('#mkCopy')?.addEventListener('click', async () => {
+        const t = App.ai.checkManual(text, w, ex.target);
+        try { await navigator.clipboard.writeText(t); App.toast('Copied: paste it into the Claude app'); } catch (e) { prompt('Copy this:', t); }
+      });
+      $('#mkAiBtn')?.addEventListener('click', async () => {
+        const box = $('#mkAi');
+        if (!navigator.onLine) { box.innerHTML = '<p class="sub">You are offline: the AI check needs internet.</p>'; return; }
+        box.innerHTML = '<p class="sub">Checking…</p>';
+        try {
+          const r = await App.ai.checkSentence(text, w, ex.target);
+          const fixed = r.corrected && r.corrected !== text ? r.corrected : '';
+          const best = r.better && r.better !== (fixed || text) ? r.better : '';
+          aiEnglish = r.english;
+          box.innerHTML = `<div class="${r.grammarOk && !fixed ? 'aiok' : 'aifix'}">
+            <p><b>1. Grammar: ${r.grammarOk && !fixed ? '✓ correct' : 'needs a fix'}</b></p>
+            ${fixed ? `<p lang="pl"><b>${esc(fixed)}</b> ${App.views.speakBtn(fixed)}</p>` : ''}
+            ${r.grammarNotes.map(n => `<p><small>${esc(n)}</small></p>`).join('')}</div>
+            <div class="${r.naturalOk && !best ? 'aiok' : 'aifix'}">
+            <p><b>2. Natural: ${r.naturalOk && !best ? '✓ sounds natural' : 'a Pole would rather say'}</b></p>
+            ${best ? `<p lang="pl"><b>${esc(best)}</b> ${App.views.speakBtn(best)}</p>` : ''}
+            ${r.naturalNotes.map(n => `<p><small>${esc(n)}</small></p>`).join('')}</div>
+            ${r.english ? `<p class="sub"><i>${esc(r.english)}</i></p>` : ''}
+            ${fixed ? `<button class="btn" id="mkUseFix" type="button">Use the corrected sentence</button>` : ''}
+            ${best ? `<button class="btn" id="mkUseBest" type="button">Use the natural version</button>` : ''}
+            <p class="sub"><small>AI can be wrong too. If in doubt, ask your tutor.</small></p>`;
+          box.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); App.speech.say(b.dataset.say); }));
+          const use = t => () => { ex.draft = t; ex.aiEnglish = r.english; S.current.warned = false; renderMake(ex, w); };
+          $('#mkUseFix')?.addEventListener('click', use(fixed));
+          $('#mkUseBest')?.addEventListener('click', use(best));
+        } catch (e) { box.innerHTML = `<p class="sub">The AI check didn't work: ${esc(e.message || e)}</p>`; }
+      });
       S.current.typed = text; S.current.fb = { expected: '', sentence: text, en: '' };
       const done = async ok => {
         const latest = (await App.store.get(w.id)) || w;
         latest.made = (latest.made || 0) + 1; w.made = latest.made;
         if (ok && used && spellOk && !(latest.examples || []).some(x => x.pl === text)) {
-          latest.examples = [...(latest.examples || []), { pl: text, en: '', hit: used, src: 'mine' }];
+          latest.examples = [...(latest.examples || []), { pl: text, en: aiEnglish || (ex.aiEnglish && ex.draft === text ? ex.aiEnglish : ''), hit: used, src: 'mine' }];
           w.examples = latest.examples;
         }
         latest.updated = Date.now();

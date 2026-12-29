@@ -240,12 +240,15 @@
     return '';
   }
 
+  const MAKE_SINCE = new Date(2026, 11, 28).getTime(); // the day "Make your own sentence" arrived
   function forWord(w, pool, opts = {}) {
     if (w.kind === 'grammar') return { type: 'gram', word: w, ...w.gram };
     if (!w.srs.introduced && !opts.noIntro) return make('intro', w, pool);
-    // once per word, soon after you've met it: write your own sentence with it
-    if (!w.kind && !w.made && w.srs.level >= 1 && App.state?.settings?.makeSentences !== false) { const e = make('make', w, pool); if (e) return e; }
-    const types = shuffle(PLAN[Math.min(w.srs.level, 5)]).filter(t => t !== 'make' || App.state?.settings?.makeSentences !== false);
+    // once per NEW word (met since this exercise exists), at most 2 per session: write your own sentence with it.
+    // (v2.2.1: before, every older word got it too, so whole sessions were only sentence-writing)
+    const makeOk = opts.makeOk !== false && App.state?.settings?.makeSentences !== false;
+    if (makeOk && !w.kind && !w.made && w.srs.level >= 1 && (w.srs.introducedOn || 0) >= MAKE_SINCE) { const e = make('make', w, pool); if (e) return e; }
+    const types = shuffle(PLAN[Math.min(w.srs.level, 5)]).filter(t => t !== 'make' || makeOk);
     for (const t of types) { const e = make(t, w, pool); if (e) return e; }
     return make('type', w, pool);
   }

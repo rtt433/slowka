@@ -227,5 +227,38 @@ ${JSON.stringify(items, null, 1)}`;
     return p.system + '\n\n' + p.user;
   }
 
-  App.ai = { PRESETS, cfg, enabled, automatic, needs, waiting, prompt, manualPrompt, parse, apply, applyAnswer, runQueue, moreSentences, fillWord, test, isRunning: () => running, lastError: () => lastError };
+  /* ---------- check one sentence the learner wrote ("Make your own sentence") ---------- */
+  function checkPrompt(text, w, target) {
+    return {
+      system: 'You are a careful, encouraging Polish teacher. The learner is at ' + (cfg().level || 'B1') + ' level. ' +
+        'Check ONE Polish sentence the learner wrote and answer two separate questions. ' +
+        '1) Is it grammatically correct (case endings, verb forms, aspect, agreement, word order, spelling)? Only fix real mistakes; keep the learner\'s meaning. ' +
+        '2) Is it natural, i.e. would a native speaker say it this way? If there is a clearly more natural way, give it; if it already sounds natural, say so and do not invent changes. ' +
+        'Reply with JSON only, no other text: {"grammar_ok": true|false, "corrected": "grammatically corrected sentence (same as original if correct)", ' +
+        '"grammar_notes": ["one short English line per fix, e.g. \'w tym weekend → w ten weekend: w + accusative for weekend\'"], ' +
+        '"natural_ok": true|false, "better": "a more natural version (empty if already natural)", "natural_notes": ["one short English line on why it sounds more natural"], ' +
+        '"english": "English translation of the best version"}',
+      user: `Target word: ${w.lemma}${target ? ` (task: use it ${target})` : ''}\nSentence: ${text}`
+    };
+  }
+  function parseCheck(raw) {
+    const m = String(raw || '').match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('The AI answer could not be read.');
+    const j = JSON.parse(m[0]);
+    const list = x => (Array.isArray(x) ? x : x ? [x] : []).map(String).slice(0, 6);
+    return {
+      grammarOk: j.grammar_ok !== false && j.correct !== false, corrected: String(j.corrected || '').trim(), grammarNotes: list(j.grammar_notes || j.notes),
+      naturalOk: j.natural_ok !== false, better: String(j.better || j.natural || '').trim(), naturalNotes: list(j.natural_notes), english: String(j.english || '').trim()
+    };
+  }
+  async function checkSentence(text, w, target) { return parseCheck(await ask(checkPrompt(text, w, target))); }
+  function checkManual(text, w, target) {
+    return 'Please check my Polish sentence. I\'m learning Polish (' + (cfg().level || 'B1') + ').\n' +
+      `Word I had to use: ${w.lemma}${target ? ` (task: ${target})` : ''}\nMy sentence: ${text}\n\n` +
+      '1. Is it grammatically correct? If not, give the corrected sentence and explain each fix in one short line (in English).\n' +
+      '2. Is it natural — would a Pole say it this way? If there is a better, more natural way, give it and say why. If it already sounds natural, just say so.\n' +
+      'Then give an English translation.';
+  }
+
+  App.ai = { checkSentence, checkManual, PRESETS, cfg, enabled, automatic, needs, waiting, prompt, manualPrompt, parse, apply, applyAnswer, runQueue, moreSentences, fillWord, test, isRunning: () => running, lastError: () => lastError };
 })(self.App = self.App || {});

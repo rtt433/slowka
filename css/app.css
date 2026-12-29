@@ -341,3 +341,7 @@ small.en, .en { display: block; font-style: italic; margin-top: 4px; }
 .mkissues { border-left: 3px solid var(--almost, #d98a00); padding: 2px 0 2px 12px; margin: 10px 0; }
 .mkissues p { margin: 6px 0; }
 .mkparts { margin: 8px 0; } .mkparts summary { cursor: pointer; font-weight: 600; } .mkparts p { margin: 4px 0; }
+
+.mkai { margin: 10px 0; } .mkai small.sub { display: block; margin-top: 4px; }
+.aiok { border-left: 3px solid var(--good); padding-left: 12px; } .aifix { border-left: 3px solid var(--almost, #d98a00); padding-left: 12px; }
+.aiok p, .aifix p { margin: 5px 0; } .aiok, .aifix { margin: 8px 0; }
