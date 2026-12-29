@@ -102,15 +102,16 @@
   const aspectOf = w => G.isVerb(w) ? (ASPECT[G.aspectCode(w)] || '') : '';
 
   /* after the answer: "boleć is imperfective · perfective: zaboleć" */
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   function aspectLine(w) {
     const a = aspectOf(w);
     if (!a) return '';
     const p = G.partners(w);
     const code = G.aspectCode(w), other = code === 'impf' ? 'perfective' : code === 'pf' ? 'imperfective' : '';
     const partner = p.words.length
-      ? ` · ${other} partner: ${p.words.map(x => `<b lang="pl">${esc(x)}</b> ${App.views.speakBtn(x)}`).join(' / ')}`
-      : other ? ` · no ${other} partner` : '';
-    return `<p class="sub aspectline"><b lang="pl">${esc(w.lemma)}</b> is ${a}${partner}</p>`;
+      ? `<br>${cap(other)} partner: ${p.words.map(x => `<b lang="pl">${esc(x)}</b> ${App.views.speakBtn(x)}`).join(' / ')}`
+      : other ? `<br>No ${other} partner` : '';
+    return `<p class="sub aspectline"><b lang="pl">${esc(w.lemma)}</b> is ${a}.${partner}</p>`;
   }
 
   /* the word in brackets tells you WHICH word to put in the right form. By default it stays hidden
