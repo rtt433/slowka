@@ -355,7 +355,7 @@
         if (!navigator.onLine) { box.innerHTML = '<p class="sub">You are offline: the AI check needs internet.</p>'; return; }
         box.innerHTML = '<p class="sub">Checking…</p>';
         try {
-          const r = await App.ai.checkSentence(text, w, ex.target);
+          const r = await App.ai.checkSentence(text, w, ex.target, { onRetry: () => { const p = box.querySelector('p'); if (p) p.textContent = 'Checking… (that free model is busy, trying another one)'; } });
           const fixed = r.corrected && r.corrected !== text ? r.corrected : '';
           const best = r.better && r.better !== (fixed || text) ? r.better : '';
           aiEnglish = r.english;

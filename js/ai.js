@@ -83,13 +83,36 @@ ${JSON.stringify(items, null, 1)}`;
     } finally { clearTimeout(t); }
   }
 
+  // free models on OpenRouter that handle Polish well (checked 30 Dec 2026); the list changes, so failures fall through
+  const FREE_MODELS = ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
   const CALL = {
-    async openai(c, p) {
+    async openai(c, p, opts = {}) {
       const base = (c.baseUrl || '').replace(/\/+$/, '');
-      const j = await post(base + '/chat/completions',
-        c.key ? { Authorization: 'Bearer ' + c.key } : {},
-        { model: c.model, temperature: 0.4, messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }] });
-      return j.choices?.[0]?.message?.content || '';
+      const one = async (model, ms) => {
+        const j = await post(base + '/chat/completions', c.key ? { Authorization: 'Bearer ' + c.key } : {},
+          { model, temperature: 0.4, messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }] }, ms);
+        const out = j.choices?.[0]?.message?.content || '';
+        if (!out.trim()) throw Object.assign(new Error('The AI gave an empty answer.'), { status: 502 });
+        return out;
+      };
+      // OpenRouter's "openrouter/free" picks any free model, sometimes a slow one that never answers.
+      // Try good multilingual free models one after another, quickly, starting with the last one that worked.
+      if (/openrouter\.ai/.test(base) && c.model === 'openrouter/free') {
+        const last = localStorage.getItem('slowka.aiFreeModel');
+        const list = [...new Set([last, ...FREE_MODELS, 'openrouter/free'].filter(Boolean))];
+        let err;
+        for (let i = 0; i < list.length; i++) {
+          if (i) opts.onRetry?.(i);
+          try { const out = await one(list[i], 30000); localStorage.setItem('slowka.aiFreeModel', list[i]); return out; }
+          catch (e) {
+            err = e;
+            if (e.status === 401 || e.status === 403) throw e; // wrong key: trying other models won't help
+            if (list[i] === last) localStorage.removeItem('slowka.aiFreeModel');
+          }
+        }
+        throw new Error('None of the free AI models answered (' + (err?.message || 'unknown error') + ') Free models are often busy, especially in the evening. Try again later, or use "Copy for Claude".');
+      }
+      return one(c.model);
     },
     async anthropic(c, p) {
       const j = await post((c.baseUrl || PRESETS.anthropic.baseUrl).replace(/\/+$/, '') + '/messages',
@@ -99,11 +122,11 @@ ${JSON.stringify(items, null, 1)}`;
     }
   };
 
-  async function ask(p) {
+  async function ask(p, opts) {
     const c = cfg();
     if (!CALL[c.provider]) throw new Error('No AI provider with an API set up.');
     if (!navigator.onLine) throw new Error('offline');
-    return CALL[c.provider](c, p);
+    return CALL[c.provider](c, p, opts);
   }
 
   /* ---------- reading the answer safely ---------- */
@@ -251,7 +274,7 @@ ${JSON.stringify(items, null, 1)}`;
       naturalOk: j.natural_ok !== false, better: String(j.better || j.natural || '').trim(), naturalNotes: list(j.natural_notes), english: String(j.english || '').trim()
     };
   }
-  async function checkSentence(text, w, target) { return parseCheck(await ask(checkPrompt(text, w, target))); }
+  async function checkSentence(text, w, target, opts) { return parseCheck(await ask(checkPrompt(text, w, target), opts)); }
   function checkManual(text, w, target) {
     return 'Please check my Polish sentence. I\'m learning Polish (' + (cfg().level || 'B1') + ').\n' +
       `Word I had to use: ${w.lemma}${target ? ` (task: ${target})` : ''}\nMy sentence: ${text}\n\n` +
