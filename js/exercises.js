@@ -18,20 +18,22 @@
   /* sentences with the word blanked out */
   function clozes(w) {
     const out = [];
-    const add = (pl, en, hit, mine, src) => {
+    const add = (pl, en, hit, mine, src, alts) => {
       if (!pl || !hit || (!mine && !src && pl.split(/\s+/).length < 3)) return; // skip Wiktionary's bare phrases like "dom aukcyjny"
       const re = new RegExp('(^|[^\\p{L}])(' + escRe(hit) + ')(?=$|[^\\p{L}])', 'iu');
       const m = pl.match(re);
       if (!m) return;
       const i = m.index + m[1].length;
-      out.push({ before: pl.slice(0, i), after: pl.slice(i + m[2].length), answers: [m[2]], en, mine });
+      // other words that fit this gap too (built-in list, or "My answer fits too")
+      const also = [...(alts || []), ...((App.packs?.altAnswers || {})[pl] || [])].filter(a => a && a.toLowerCase() !== m[2].toLowerCase());
+      out.push({ before: pl.slice(0, i), after: pl.slice(i + m[2].length), answers: [m[2], ...new Set(also)], en, mine, pl });
     };
     if (w.sentence && w.sentence.pl) {
       const forms = G.allForms(w).sort((a, b) => b.length - a.length);
       const hit = forms.find(f => new RegExp('(^|[^\\p{L}])' + escRe(f) + '(?=$|[^\\p{L}])', 'iu').test(w.sentence.pl));
       add(w.sentence.pl, w.sentence.en, hit, true);
     }
-    (w.examples || []).forEach(e => add(e.pl, e.en, e.hit, false, e.src));
+    (w.examples || []).forEach(e => add(e.pl, e.en, e.hit, false, e.src, e.alts));
     return out;
   }
 
@@ -53,7 +55,7 @@
       if (!labels.length) continue;
       out.push({
         tag: tags.length === 1 ? tags[0] : undefined, before: c.before, after: c.after, answers: c.answers,
-        hint: `${w.lemma} · ${labels.slice(0, 2).join(' or ')}`, en: c.en, exact: true
+        hint: `${w.lemma} · ${labels.slice(0, 2).join(' or ')}`, en: c.en, exact: true, pl: c.pl
       });
     }
     return out;

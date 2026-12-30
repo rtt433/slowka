@@ -138,7 +138,7 @@
   /* Grammar lesson built from the pairs (added to the Grammar tab) */
   if (App.lessons) {
     const items = [];
-    PAIRS.forEach(pair => pair[3].forEach(s => { const g = gap(pair, s); if (g) items.push([g.before, g.answers.join('|'), g.after, g.hint, g.en, g.why]); }));
+    PAIRS.forEach(pair => pair[3].forEach(s => { const g = gap(pair, s); if (g) items.push([g.before, g.answers.join('|'), g.after, g.hint, g.en, g.why, s[0]]); }));
     App.lessons.list.splice(2, 0, {
       id: 'g-aspect-ctx', title: 'Aspect in context', level: 'B1',
       intro: 'Each sentence gives you both verbs of a pair. Look for the signal word and choose: process/routine (imperfective) or one finished action (perfective). Then put it in the right form.',

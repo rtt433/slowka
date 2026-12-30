@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '2.2.3';
+  App.VERSION = '2.2.4';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, M = App.packs?.meaningUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
@@ -17,8 +17,28 @@
       if (hit) { w.updated = Date.now(); changed.push(w); }
     }
     // grammar cards follow the lesson text, so corrections reach cards you already have
-    const L = {};
-    (App.lessons?.list || []).forEach(l => l.items.forEach((it, i) => (L[l.id + ':' + i] = { l, it })));
+    const L = {}, byPos = {};
+    (App.lessons?.list || []).forEach(l => l.items.forEach((it, i) => {
+      const k = l.id + ':' + (it[6] || i); L[k] = { l, it }; byPos[l.id + ':' + i] = k;
+    }));
+    // 30 Dec 2026: cards of generated lessons were keyed by position; move them to stable keys
+    const O = App.confusables?.oldOrder, removed = [];
+    const posKeyed = (App.state.words || []).filter(w => w.kind === 'grammar' && w.gramKey && !L[w.gramKey] && /:\d+$/.test(w.gramKey));
+    for (const w of posKeyed) {
+      const [lid, n] = [w.gramKey.replace(/:\d+$/, ''), +w.gramKey.match(/\d+$/)[0]];
+      let pos = n;
+      if (lid === 'g-confuse' && O) { const t = w.created || 0; const lay = t < O.t1 ? O.L0 : t < O.t2 ? O.L1 : null; if (lay && lay[n] != null) pos = lay[n]; }
+      const k = byPos[lid + ':' + pos];
+      if (!k) continue;
+      const twin = (App.state.words || []).find(x => x !== w && x.kind === 'grammar' && x.gramKey === k && !removed.includes(x));
+      if (twin) { // two cards for one sentence: keep the one you know better
+        const lose = (twin.srs?.level || 0) >= (w.srs?.level || 0) ? w : twin;
+        removed.push(lose); if (lose === twin) w.gramKey = k;
+      } else w.gramKey = k;
+      w.updated = Date.now(); if (!changed.includes(w)) changed.push(w);
+    }
+    for (const w of removed) { const i = changed.indexOf(w); if (i >= 0) changed.splice(i, 1); await App.store.remove(w.id); }
+    if (removed.length) App.state.words = App.state.words.filter(w => !removed.includes(w));
     for (const w of App.state.words || []) {
       if (w.kind !== 'grammar' || !w.gramKey || !L[w.gramKey]) continue;
       const [before, answers, after, hint, en, why] = L[w.gramKey].it, g = w.gram || {};

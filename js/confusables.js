@@ -92,10 +92,15 @@
   GROUPS.forEach((g, n) => g[0].forEach(w => (index[w] = index[w] || []).push(n)));
 
   App.confusables = { list: GROUPS, index, gap };
+  /* Before 30 Dec 2026 cards of this lesson were keyed by position, and new groups inserted in the middle
+     moved them onto other sentences. Old order → position in today's list, by the date the card was made. */
+  App.confusables.oldOrder = { t1: 1798368497000, t2: 1798475444000,
+    L0: [...Array(20).keys(), ...Array.from({ length: 28 }, (_, i) => i + 28)],
+    L1: [...Array(20).keys(), ...Array.from({ length: 32 }, (_, i) => i + 24)] };
 
   if (App.lessons) {
     const items = [];
-    GROUPS.forEach(g => g[1].forEach(s => { const x = gap(g, s); if (x) items.push([x.before, x.answers.join('|'), x.after, x.hint, x.en, x.why]); }));
+    GROUPS.forEach(g => g[1].forEach(s => { const x = gap(g, s); if (x) items.push([x.before, x.answers.join('|'), x.after, x.hint, x.en, x.why, s[0]]); }));
     App.lessons.list.splice(3, 0, {
       id: 'g-confuse', title: 'Words people mix up', level: 'B1',
       intro: 'Each sentence gives you a few words that are easy to confuse. Pick the one that fits and put it in the right form. The explanation shows the difference.',

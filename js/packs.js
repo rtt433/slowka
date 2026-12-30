@@ -156,6 +156,10 @@
   App.packs.badSentences = [
     'On ta dzieci ni ma, chyba jedną córkę.' // Podhale dialect: chyba = "except"
   ];
+  /* sentences where another common word fits the gap too: both are accepted */
+  App.packs.altAnswers = {
+    'Mam wizytę u dentysty w piątek.': ['termin']
+  };
   App.packs.sentenceUpdates = {
     "Nie mam drobnych.": ["Nie mam drobnych.", "I don't have any small change (coins).", "drobnych"],
     // 28 Dec 2026: plural "you" (wy) marked in English; wydaliście (= wydać) replaced

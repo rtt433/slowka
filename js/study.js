@@ -281,7 +281,9 @@
         const lab = ex.tag ? App.grammar.tagLabel(ex.tag) : (String(ex.hint || '').split('·')[1] || '').replace(/\(.*$/, '').trim();
         detail += `<span class="why">Here the ${esc(lab || 'form')} looks the same as the dictionary form <b lang="pl">${esc(w.lemma)}</b>.</span>`;
       }
-      if (mixed) detail += `<span class="why">You wrote <b lang="pl">${esc(mixed.lemma)}</b> (${esc(X.gloss(mixed))}). That's a different word. Here it's <b lang="pl">${esc(w.lemma)}</b> = ${esc(X.gloss(w))}. These two are now on your Weak spots list.</span>`;
+      if (mixed) detail += `<span class="why">You wrote <b lang="pl">${esc(mixed.lemma)}</b> (${esc(X.gloss(mixed))}). That's a different word. Here it's <b lang="pl">${esc(w.lemma)}</b> = ${esc(X.gloss(w))}. These two are now on your Weak spots list.</span>
+        ${ex.pl ? `<span class="why">Does your word fit this sentence too? <button class="btn tiny" id="fitsToo" type="button">My answer fits too</button></span>` : ''}`;
+      S.current.fits = mixed && ex.pl ? { val: val.trim(), pl: ex.pl } : null;
       if (ex.alt) detail += `<span class="why"><b lang="pl">${esc(ex.answers[0])}</b> (${esc(ex.who)}) · <b lang="pl">${esc(ex.alt)}</b> (${esc(ex.whoAlt)}). Both are accepted.</span>`;
       const done = ex.type === 'cloze' || ex.type === 'listen' || ex.type === 'gram' || (ex.type === 'drill' && ex.exact) ? ex.before + r.expected + ex.after
         : ex.type === 'drill' && ex.kind !== 'aspect' ? [ex.before, r.expected, ex.after].filter(Boolean).join(' ').replace(/\s+([!?.,])/g, '$1') : '';
@@ -439,6 +441,19 @@
     }
     const go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
     $('#cont').addEventListener('click', go);
+    // another of your words that also fits: count it as right and accept it next time
+    $('#fitsToo')?.addEventListener('click', async () => {
+      const f = S.current.fits; if (!f) return;
+      const ex = S.current.ex;
+      if (App.weak) App.weak.note(ex, w, 'right'); // takes it off Weak spots again
+      const latest = (await App.store.get(w.id)) || w;
+      const e = (latest.examples || []).find(x => x.pl === f.pl);
+      if (e) { e.alts = [...new Set([...(e.alts || []), f.val])]; latest.updated = Date.now(); await App.store.put(latest); w.examples = latest.examples; }
+      panel.className = 'feedback right'; panel.querySelector('h3').textContent = 'Dobrze! Both fit';
+      $('#fitsToo').closest('.why').innerHTML = `OK: <b lang="pl">${esc(f.val)}</b> is accepted here from now on. It counts as right.`;
+      $('#cont').removeEventListener('click', go);
+      $('#cont').addEventListener('click', () => answer(true));
+    });
     setTimeout(() => $('#cont')?.focus(), 30);
     panel.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }

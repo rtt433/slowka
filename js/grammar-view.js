@@ -5,7 +5,8 @@
   const $ = (s, r = document) => r.querySelector(s);
 
   const isGrammar = w => w && w.kind === 'grammar';
-  const key = (lesson, i) => lesson.id + ':' + i;
+  // generated lessons give each item a stable id (7th element); tutor lessons keep their position (only append there)
+  const key = (lesson, i) => lesson.id + ':' + (lesson.items[i] && lesson.items[i][6] ? lesson.items[i][6] : i);
 
   function cardFor(lesson, item, i, n) {
     const [before, answers, after, hint, en, why] = item;
