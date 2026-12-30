@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '2.2.2';
+  App.VERSION = '2.2.3';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, M = App.packs?.meaningUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
@@ -32,6 +32,17 @@
     for (const w of App.state.words || []) {
       if (w.kind || w.dialectChecked || !(w.examples || []).some(e => !e.src)) continue;
       w.dialectChecked = 1; w.enrich = true; if (!changed.includes(w)) changed.push(w);
+    }
+    // 30 Dec 2026: the dialect sentence was still showing (the refresh above may never have run for it).
+    // Remove known bad Wiktionary sentences directly, offline, and from weak spots too.
+    const fold = t => App.util.fold ? App.util.fold(t) : String(t).toLowerCase();
+    const bad = (App.packs.badSentences || []).map(fold);
+    if (bad.length) {
+      for (const w of App.state.words || []) {
+        const keep = (w.examples || []).filter(e => !bad.includes(fold(e.pl || '')));
+        if (keep.length !== (w.examples || []).length) { w.examples = keep; w.updated = Date.now(); if (!changed.includes(w)) changed.push(w); }
+      }
+      App.weak?.dropSentences?.(App.packs.badSentences);
     }
     // się verbs that came back from Wiktionary without a conjugation table: fetch again (once)
     for (const w of App.state.words || []) {
@@ -90,6 +101,8 @@
         const b = base && base.entries.find(x => x.pos === 'Verb');
         if (b) e = { ...b, lemma: w.lemma, examples: [], meanings: w.meanings.length ? w.meanings : b.meanings };
       }
+      const droppedEx = r.entries.flatMap(x => x.droppedExamples || []).map(t => t.trim());
+      if (droppedEx.length) w.examples = (w.examples || []).filter(x => x.src || !droppedEx.includes((x.pl || '').trim()));
       if (!e) {
         if (interactive) App.toast('Not found on Wiktionary');
         if (w.pending) { w.pending = false; w.source = 'manual'; }

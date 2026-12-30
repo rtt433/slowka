@@ -153,5 +153,23 @@
 
   function clear(key) { const d = load(); delete d[key]; save(d); }
 
-  App.weak = { noteMix, note, top, practise, category, clear, KEY };
+  /* remove saved exercises built on sentences that turned out to be wrong */
+  function dropSentences(list) {
+    const norm = t => String(t || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
+    const bad = (list || []).map(norm).filter(Boolean);
+    if (!bad.length) return;
+    const d = load(); let changed = false;
+    for (const k of Object.keys(d)) {
+      const n = d[k].items.length;
+      // the saved exercise has a gap, so: all words of the sentence but one (the answer) are in it
+      d[k].items = d[k].items.filter(a => {
+        const t = ' ' + norm(JSON.stringify(a.ex)) + ' ';
+        return !bad.some(b => { const ws = b.split(' '); return ws.filter(x => t.includes(' ' + x + ' ')).length >= ws.length - 1; });
+      });
+      if (d[k].items.length !== n) changed = true;
+      if (!d[k].items.length) delete d[k];
+    }
+    if (changed) save(d);
+  }
+  App.weak = { dropSentences, noteMix, note, top, practise, category, clear, KEY };
 })(self.App = self.App || {});

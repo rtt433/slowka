@@ -141,14 +141,14 @@
         const d = parseDefs(rest && rest.definitions);
         return {
           pos: b.pos, lemma: b.lemma || title, gender: b.gender, aspect: b.aspect, related: b.related,
-          forms: b.forms, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, droppedMeanings: d.droppedMeanings,
+          forms: b.forms, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, droppedMeanings: d.droppedMeanings, droppedExamples: d.droppedExamples,
           meanings: d.meanings.length ? d.meanings : (d.formOf ? [] : b.fallbackDefs)
         };
       });
     } else {
       entries = restPl.map(r => {
         const d = parseDefs(r.definitions);
-        return { pos: r.partOfSpeech, lemma: title, gender: '', aspect: '', related: {}, forms: {}, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, meanings: d.meanings, droppedMeanings: d.droppedMeanings };
+        return { pos: r.partOfSpeech, lemma: title, gender: '', aspect: '', related: {}, forms: {}, examples: d.examples, formOf: d.formOf, formOfAll: d.formOfAll, meanings: d.meanings, droppedMeanings: d.droppedMeanings, droppedExamples: d.droppedExamples };
       });
     }
     // an entry that is only "first-person singular of X" counts as form-of
