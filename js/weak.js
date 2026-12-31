@@ -163,8 +163,8 @@
       const n = d[k].items.length;
       // the saved exercise has a gap, so: all words of the sentence but one (the answer) are in it
       d[k].items = d[k].items.filter(a => {
-        const t = ' ' + norm(JSON.stringify(a.ex)) + ' ';
-        return !bad.some(b => { const ws = b.split(' '); return ws.filter(x => t.includes(' ' + x + ' ')).length >= ws.length - 1; });
+        const t = ' ' + norm([a.ex.before, a.ex.after, a.ex.sentence, a.ex.pl].join(' ')) + ' ';
+        return !bad.some(b => t.includes(' ' + b + ' '));
       });
       if (d[k].items.length !== n) changed = true;
       if (!d[k].items.length) delete d[k];

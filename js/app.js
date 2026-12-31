@@ -1,6 +1,6 @@
 /* app.js — starts the app: loads words, routes between screens, offline handling. */
 (function (App) {
-  App.VERSION = '2.2.6';
+  App.VERSION = '2.2.7';
   async function updatePackSentences() { // swap old infinitive sentences in words added from packs
     const U = App.packs?.sentenceUpdates || {}, M = App.packs?.meaningUpdates || {}, changed = [];
     for (const w of App.state.words || []) {
@@ -55,11 +55,11 @@
     }
     // 30 Dec 2026: the dialect sentence was still showing (the refresh above may never have run for it).
     // Remove known bad Wiktionary sentences directly, offline, and from weak spots too.
-    const fold = t => App.util.fold ? App.util.fold(t) : String(t).toLowerCase();
-    const bad = (App.packs.badSentences || []).map(fold);
+    const norm = t => ' ' + String(t || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim() + ' ';
+    const bad = (App.packs.badSentences || []).map(norm);
     if (bad.length) {
       for (const w of App.state.words || []) {
-        const keep = (w.examples || []).filter(e => !bad.includes(fold(e.pl || '')));
+        const keep = (w.examples || []).filter(e => e.src === 'mine' || !bad.some(b => norm(e.pl).includes(b)));
         if (keep.length !== (w.examples || []).length) { w.examples = keep; w.updated = Date.now(); if (!changed.includes(w)) changed.push(w); }
       }
       App.weak?.dropSentences?.(App.packs.badSentences);

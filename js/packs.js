@@ -153,8 +153,10 @@
     'urząd': ['(public) office', 'government office (city hall, tax office)']
   };
   /* Wiktionary sentences that are not standard Polish: removed from saved words on start */
+  // A saved sentence is removed if it CONTAINS one of these fragments (ignoring case and punctuation),
+  // so small differences in the rest of the sentence don't stop it (v2.2.3 missed "jednę" vs "jedną").
   App.packs.badSentences = [
-    'On ta dzieci ni ma, chyba jedną córkę.' // Podhale dialect: chyba = "except"
+    'On ta dzieci ni ma' // Podhale dialect: "On ta dzieci ni ma, chyba jednę córkę." (chyba = "except")
   ];
   /* sentences where another common word fits the gap too: both are accepted */
   App.packs.altAnswers = {
