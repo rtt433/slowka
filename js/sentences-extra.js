@@ -3,6 +3,11 @@
    Added to new pack words and, on start, to pack words you already have. */
 (function (App) {
   App.extraSentences = {
+    // 31 Dec 2026: two new standard sentences in place of the removed dialect one
+    'chyba': [
+      ['Chyba się spóźnię na spotkanie.', "I think I'll be late for the meeting.", 'Chyba'],
+      ['Ten sklep jest chyba zamknięty w niedzielę.', 'This shop is probably closed on Sunday.', 'chyba']
+    ],
     /* ---- verbs: other persons, tenses and the imperative ---- */
     'wydawać': [['Ile wydajecie miesięcznie na czynsz?', 'How much do you (plural) spend on rent a month?', 'wydajecie'], ['Nie wydawaj wszystkiego od razu.', "Don't spend everything at once.", 'wydawaj']],
     'oszczędzać': [['Oszczędzamy na nowy samochód.', "We're saving for a new car.", 'Oszczędzamy'], ['Kiedyś oszczędzała każdą złotówkę.', 'She used to save every złoty.', 'oszczędzała']],
