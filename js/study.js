@@ -432,15 +432,23 @@
       ${w.kind === 'grammar' ? '' : `<p class="sub"><b lang="pl">${esc(w.lemma)}</b> ${App.views.speakBtn(w.lemma)}: ${esc(X.gloss(w))}</p>`}
       ${w.kind === 'grammar' ? '' : aspectLine(w)}
       ${!fullSentence && w.kind !== 'grammar' && S.current.ex.type !== 'drill' ? exampleHtml(w).replace('class="example"', 'class="sub"') : ''}
-      <button class="btn primary big" id="cont">Continue</button>`;
+      <button class="btn primary big" id="cont">Continue</button>
+      ${outcome !== 'right' ? '<div class="override"><button type="button" id="override">I was right (typo)</button></div>' : ''}`;
     $('#study .sbody').append(panel);
     panel.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); App.speech.say(b.dataset.say); }));
     if (App.state.settings.speakAnswers !== false) { // play the Polish right away (for multiple choice that's the word, not the English option)
       const ex = S.current.ex;
       App.speech.say(fullSentence || (ex.dir ? w.lemma : expected));
     }
-    const go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
-    $('#cont').addEventListener('click', go);
+    let go = () => answer(outcome === 'right' ? true : outcome === 'almost' ? 'almost' : false);
+    $('#cont').addEventListener('click', () => go());
+    // you knew it (a typo, a mis-tap): count it as right
+    $('#override')?.addEventListener('click', () => {
+      if (App.weak) App.weak.note(S.current.ex, w, 'right'); // takes it off Weak spots again
+      panel.className = 'feedback right'; panel.querySelector('h3').textContent = 'OK, counted as right';
+      $('#override').closest('.override').remove(); $('#fitsToo')?.closest('.why')?.remove();
+      go = () => answer(true);
+    });
     // another of your words that also fits: count it as right and accept it next time
     $('#fitsToo')?.addEventListener('click', async () => {
       const f = S.current.fits; if (!f) return;
@@ -451,8 +459,8 @@
       if (e) { e.alts = [...new Set([...(e.alts || []), f.val])]; latest.updated = Date.now(); await App.store.put(latest); w.examples = latest.examples; }
       panel.className = 'feedback right'; panel.querySelector('h3').textContent = 'Dobrze! Both fit';
       $('#fitsToo').closest('.why').innerHTML = `OK: <b lang="pl">${esc(f.val)}</b> is accepted here from now on. It counts as right.`;
-      $('#cont').removeEventListener('click', go);
-      $('#cont').addEventListener('click', () => answer(true));
+      $('#override')?.closest('.override')?.remove();
+      go = () => answer(true);
     });
     setTimeout(() => $('#cont')?.focus(), 30);
     panel.scrollIntoView({ block: 'end', behavior: 'smooth' });

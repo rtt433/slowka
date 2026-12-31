@@ -345,3 +345,6 @@ small.en, .en { display: block; font-style: italic; margin-top: 4px; }
 .mkai { margin: 10px 0; } .mkai small.sub { display: block; margin-top: 4px; }
 .aiok { border-left: 3px solid var(--good); padding-left: 12px; } .aifix { border-left: 3px solid var(--almost, #d98a00); padding-left: 12px; }
 .aiok p, .aifix p { margin: 5px 0; } .aiok, .aifix { margin: 8px 0; }
+
+.feedback .override { text-align: right; margin-top: 8px; }
+.feedback .override button { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: .8rem; color: var(--muted, #888); text-decoration: underline; cursor: pointer; }
