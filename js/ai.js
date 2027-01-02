@@ -65,8 +65,9 @@ ${JSON.stringify(items, null, 1)}`;
   }
 
   /* ---------- providers ---------- */
-  async function post(url, headers, body, ms = 60000) {
+  async function post(url, headers, body, ms = 60000, outer) {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+    const stop = () => ctl.abort(); outer?.addEventListener('abort', stop);
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: ctl.signal });
       const text = await r.text();
@@ -77,42 +78,67 @@ ${JSON.stringify(items, null, 1)}`;
       }
       return JSON.parse(text);
     } catch (e) {
-      if (e.name === 'AbortError') throw new Error('The AI took too long to answer.');
+      if (e.name === 'AbortError') throw Object.assign(new Error(outer?.aborted ? 'Stopped.' : 'The AI took too long to answer.'), { status: outer?.aborted ? 499 : 408 });
       if (e instanceof TypeError) throw new Error('Could not reach the AI (offline, or this provider blocks browser apps).');
       throw e;
-    } finally { clearTimeout(t); }
+    } finally { clearTimeout(t); outer?.removeEventListener('abort', stop); }
   }
 
-  // free models on OpenRouter that handle Polish well (checked 30 Dec 2026); the list changes, so failures fall through
-  const FREE_MODELS = ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
+  // Free models on OpenRouter that handle Polish well (checked Dec 2026), tried first if they still exist.
+  const FREE_MODELS = ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-super-vl:free'];
+  const SKIP = /cod(e|er)|toolcall|decision|embed|rerank|lfm-\d|1\.7b|2\.6b|guard|whisper|tts/i;
+  // The live list of free models (OpenRouter's public model list; kept 12 hours), so models that were removed aren't tried.
+  async function freeModels(base) {
+    try {
+      const c = JSON.parse(localStorage.getItem('slowka.aiFreeList') || 'null');
+      if (c && Date.now() - c.at < 12 * 3600e3 && c.list.length) return c.list;
+    } catch {}
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+      const j = await (await fetch(base + '/models', { signal: ctl.signal })).json();
+      const list = (j.data || []).filter(m => /:free$/.test(m.id) && !SKIP.test(m.id)
+        && (m.architecture?.input_modalities || ['text']).includes('text') && (m.architecture?.output_modalities || ['text']).includes('text'))
+        .map(m => ({ id: m.id, think: (m.supported_parameters || []).includes('reasoning'), must: !!(m.reasoning?.mandatory || m.reasoning?.is_mandatory) }));
+      if (list.length) { localStorage.setItem('slowka.aiFreeList', JSON.stringify({ at: Date.now(), list })); return list; }
+    } catch {}
+    return FREE_MODELS.map(id => ({ id, think: true, must: false }));
+  }
   const CALL = {
     async openai(c, p, opts = {}) {
       const base = (c.baseUrl || '').replace(/\/+$/, '');
-      const one = async (model, ms) => {
-        const j = await post(base + '/chat/completions', c.key ? { Authorization: 'Bearer ' + c.key } : {},
-          { model, temperature: 0.4, messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }] }, ms);
+      const one = async (m, ms, signal) => {
+        const body = { model: m.id || m, temperature: 0.4, max_tokens: 1200, messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }] };
+        if (m.think && !m.must) body.reasoning = { effort: 'none' }; // thinking models are much slower; this check doesn't need it
+        const j = await post(base + '/chat/completions', c.key ? { Authorization: 'Bearer ' + c.key } : {}, body, ms, signal);
         const out = j.choices?.[0]?.message?.content || '';
         if (!out.trim()) throw Object.assign(new Error('The AI gave an empty answer.'), { status: 502 });
         return out;
       };
-      // OpenRouter's "openrouter/free" picks any free model, sometimes a slow one that never answers.
-      // Try good multilingual free models one after another, quickly, starting with the last one that worked.
+      // "openrouter/free" picks any free model, sometimes one that is busy or slow to think.
+      // Instead: ask two good free models at the same time, take the first answer, and stop the other.
       if (/openrouter\.ai/.test(base) && c.model === 'openrouter/free') {
-        const last = localStorage.getItem('slowka.aiFreeModel');
-        const list = [...new Set([last, ...FREE_MODELS, 'openrouter/free'].filter(Boolean))];
+        const live = await freeModels(base);
+        const ids = live.map(m => m.id), last = localStorage.getItem('slowka.aiFreeModel');
+        const order = [last, ...FREE_MODELS, ...ids].filter((id, i, a) => id && a.indexOf(id) === i && (ids.includes(id) || !live.length));
+        const list = order.map(id => live.find(m => m.id === id) || { id, think: true, must: false }).slice(0, 6);
         let err;
-        for (let i = 0; i < list.length; i++) {
+        for (let i = 0; i < list.length; i += 2) {
+          if (opts.signal?.aborted) throw new Error('Stopped.');
           if (i) opts.onRetry?.(i);
-          try { const out = await one(list[i], 30000); localStorage.setItem('slowka.aiFreeModel', list[i]); return out; }
-          catch (e) {
-            err = e;
-            if (e.status === 401 || e.status === 403) throw e; // wrong key: trying other models won't help
-            if (list[i] === last) localStorage.removeItem('slowka.aiFreeModel');
-          }
+          const round = new AbortController(); const stop = () => round.abort(); opts.signal?.addEventListener('abort', stop);
+          try {
+            const out = await Promise.any(list.slice(i, i + 2).map(m => one(m, 25000, round.signal).then(t => { localStorage.setItem('slowka.aiFreeModel', m.id); return t; })));
+            round.abort(); return out;
+          } catch (agg) {
+            const es = agg.errors || [agg]; err = es.find(e => e.status !== 499) || es[0];
+            if (es.some(e => e.status === 401 || e.status === 403)) throw es.find(e => e.status === 401 || e.status === 403); // wrong key
+            if (opts.signal?.aborted) throw new Error('Stopped.');
+            if (list.slice(i, i + 2).some(m => m.id === last)) localStorage.removeItem('slowka.aiFreeModel');
+          } finally { opts.signal?.removeEventListener('abort', stop); }
         }
-        throw new Error('None of the free AI models answered (' + (err?.message || 'unknown error') + ') Free models are often busy, especially in the evening. Try again later, or use "Copy for Claude".');
+        throw new Error('None of the free AI models answered (' + (err?.message || 'unknown error') + ') Free models are often busy. Try again in a few minutes, or use "Copy for Claude".');
       }
-      return one(c.model);
+      return one(c.model, 60000, opts.signal);
     },
     async anthropic(c, p) {
       const j = await post((c.baseUrl || PRESETS.anthropic.baseUrl).replace(/\/+$/, '') + '/messages',

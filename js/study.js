@@ -346,16 +346,21 @@
       bindSay();
       $('#mkEdit').addEventListener('click', () => { ex.draft = text; S.current.warned = false; renderMake(ex, w); }); // fix it and check again
       let aiEnglish = '';
-      $('#mkCopy')?.addEventListener('click', async () => {
+      const copyForClaude = async () => {
         const t = App.ai.checkManual(text, w, ex.target);
         try { await navigator.clipboard.writeText(t); App.toast('Copied: paste it into the Claude app'); } catch (e) { prompt('Copy this:', t); }
-      });
-      $('#mkAiBtn')?.addEventListener('click', async () => {
+      };
+      $('#mkCopy')?.addEventListener('click', copyForClaude);
+      const bindAi = () => $('#mkAiBtn')?.addEventListener('click', async () => {
         const box = $('#mkAi');
         if (!navigator.onLine) { box.innerHTML = '<p class="sub">You are offline: the AI check needs internet.</p>'; return; }
-        box.innerHTML = '<p class="sub">Checking…</p>';
+        const stopper = new AbortController(), t0 = Date.now();
+        box.innerHTML = '<p class="sub"><span id="mkAiMsg">Checking…</span> <span id="mkAiSec"></span></p><button class="btn tiny" id="mkAiStop" type="button">Stop</button>';
+        const tick = setInterval(() => { const el = $('#mkAiSec'); if (el) el.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; else clearInterval(tick); }, 1000);
+        $('#mkAiStop').addEventListener('click', () => stopper.abort());
         try {
-          const r = await App.ai.checkSentence(text, w, ex.target, { onRetry: () => { const p = box.querySelector('p'); if (p) p.textContent = 'Checking… (that free model is busy, trying another one)'; } });
+          const r = await App.ai.checkSentence(text, w, ex.target, { signal: stopper.signal, onRetry: () => { const p = $('#mkAiMsg'); if (p) p.textContent = 'Checking… (those free models are busy, trying two others)'; } });
+          clearInterval(tick);
           const fixed = r.corrected && r.corrected !== text ? r.corrected : '';
           const best = r.better && r.better !== (fixed || text) ? r.better : '';
           aiEnglish = r.english;
@@ -375,8 +380,15 @@
           const use = t => () => { ex.draft = t; ex.aiEnglish = r.english; S.current.warned = false; renderMake(ex, w); };
           $('#mkUseFix')?.addEventListener('click', use(fixed));
           $('#mkUseBest')?.addEventListener('click', use(best));
-        } catch (e) { box.innerHTML = `<p class="sub">The AI check didn't work: ${esc(e.message || e)}</p>`; }
+        } catch (e) {
+          clearInterval(tick);
+          box.innerHTML = `<p class="sub">${e.message === 'Stopped.' ? 'Stopped.' : `The AI check didn't work: ${esc(e.message || e)}`}</p>
+            <div class="row wrap"><button class="btn" id="mkAiAgain" type="button">Try again</button><button class="btn" id="mkCopy2" type="button">Copy for Claude</button></div>`;
+          $('#mkAiAgain').addEventListener('click', () => { box.innerHTML = '<button class="btn" id="mkAiBtn" type="button">✨ Check with AI</button>'; bindAi(); $('#mkAiBtn').click(); });
+          $('#mkCopy2').addEventListener('click', copyForClaude);
+        }
       });
+      bindAi();
       S.current.typed = text; S.current.fb = { expected: '', sentence: text, en: '' };
       const done = async ok => {
         const latest = (await App.store.get(w.id)) || w;
